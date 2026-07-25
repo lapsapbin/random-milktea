@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f2ea" />
+    <meta
+      name="description"
+      content="不用纠结，按今天的感觉随机选一杯奶茶、咖啡或一份甜点。"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>今天喝什么？</title>
+  </head>
+  <body>
+    <main class="app-shell" id="app">
+      <header class="brand" aria-label="应用名称">
+        <span class="brand__mark" aria-hidden="true">🧋</span>
+        <span>今天喝什么</span>
+      </header>
+
+      <section class="page" data-page="home" aria-labelledby="home-title">
+        <div class="page__intro">
+          <p class="eyebrow">跟着第一感觉走</p>
+          <h1 id="home-title" tabindex="-1">今天想要什么？</h1>
+          <p class="subtitle">不用认真想，凭第一感觉点一个就好。</p>
+        </div>
+
+        <div class="button-list" aria-label="选择今天的心情">
+          <button class="choice-button" type="button" data-goal="energy">
+            <span class="choice-button__emoji" aria-hidden="true">⚡️</span>
+            <span>提神续命</span>
+          </button>
+          <button class="choice-button" type="button" data-goal="comfort">
+            <span class="choice-button__emoji" aria-hidden="true">🍮</span>
+            <span>甜甜安慰</span>
+          </button>
+          <button class="choice-button" type="button" data-goal="refreshing">
+            <span class="choice-button__emoji" aria-hidden="true">🍃</span>
+            <span>清爽解渴</span>
+          </button>
+          <button class="choice-button" type="button" data-goal="cake">
+            <span class="choice-button__emoji" aria-hidden="true">🍰</span>
+            <span>吃点蛋糕</span>
+          </button>
+          <button class="primary-button" type="button" id="surprise-button">
+            完全不想选，直接替我决定
+          </button>
+        </div>
+      </section>
+
+      <section class="page" data-page="restrictions" aria-labelledby="restrictions-title" hidden>
+        <div class="page__intro">
+          <p class="eyebrow">再确认一小步</p>
+          <h1 id="restrictions-title" tabindex="-1">今天有什么不想要的吗？</h1>
+          <p class="subtitle">没关系，也可以什么都不选。</p>
+        </div>
+
+        <fieldset class="restriction-list">
+          <legend class="visually-hidden">选择限制条件，可多选</legend>
+          <label class="check-option">
+            <span>不要咖啡因</span>
+            <input type="checkbox" name="noCaffeine" />
+            <span class="check-option__box" aria-hidden="true"></span>
+          </label>
+          <label class="check-option">
+            <span>不要太甜</span>
+            <input type="checkbox" name="lowSugar" />
+            <span class="check-option__box" aria-hidden="true"></span>
+          </label>
+          <label class="check-option">
+            <span>不要冰</span>
+            <input type="checkbox" name="noIce" />
+            <span class="check-option__box" aria-hidden="true"></span>
+          </label>
+          <label class="check-option">
+            <span>不要奶</span>
+            <input type="checkbox" name="noDairy" />
+            <span class="check-option__box" aria-hidden="true"></span>
+          </label>
+          <label class="check-option">
+            <span>30 元以内</span>
+            <input type="checkbox" name="underThirty" />
+            <span class="check-option__box" aria-hidden="true"></span>
+          </label>
+        </fieldset>
+
+        <div class="actions">
+          <button class="primary-button" type="button" id="recommend-button">帮我选一个</button>
+          <button class="secondary-button" type="button" id="skip-button">跳过，直接 Roll</button>
+          <button class="text-button" type="button" id="restrictions-back-button">返回上一步</button>
+        </div>
+      </section>
+
+      <section class="page" data-page="result" aria-labelledby="result-title" hidden>
+        <div class="page__intro page__intro--compact">
+          <p class="eyebrow">今天就喝这个</p>
+          <h1 id="result-title" tabindex="-1">替你选好啦。</h1>
+        </div>
+
+        <p class="thinking" id="roll-status" role="status" aria-live="polite" hidden>
+          正在替你想……
+        </p>
+
+        <article class="result-card" id="result-card">
+          <div class="result-card__top">
+            <span class="result-card__emoji" id="result-emoji" aria-hidden="true">🧋</span>
+            <span class="result-card__price" id="result-price">¥18</span>
+          </div>
+          <p class="result-card__brand" id="result-brand">霸王茶姬</p>
+          <h2 id="result-name">伯牙绝弦</h2>
+          <p class="order-tag" id="result-order">少糖 / 去冰</p>
+          <div class="result-card__divider"></div>
+          <p class="reason-label">为什么是它</p>
+          <p class="result-card__reason" id="result-reason">
+            今天需要一点甜甜的安慰，但又不会喝得太腻。
+          </p>
+        </article>
+
+        <article class="result-card" id="empty-result" hidden>
+          <h2>今天的要求有一点严格，<br />没有完全符合的选项。</h2>
+          <p class="result-card__reason">可以试试放宽一个条件～</p>
+          <button class="text-button" type="button" id="empty-modify-button">
+            返回修改条件
+          </button>
+        </article>
+
+        <div class="actions" id="result-actions">
+          <button class="primary-button" type="button" id="confirm-button">就这个</button>
+          <button class="secondary-button" type="button" id="reroll-button">再 Roll 一次</button>
+          <button class="text-button" type="button" id="modify-button">修改条件</button>
+          <button class="text-button text-button--muted" type="button" id="cancel-button">
+            今天不喝了
+          </button>
+        </div>
+      </section>
+
+      <section class="page page--confirmation" data-page="confirmation" aria-labelledby="confirmation-title" hidden>
+        <div class="confirmation-icon" aria-hidden="true">🧋</div>
+        <div class="page__intro page__intro--center">
+          <p class="eyebrow">选择已记下</p>
+          <h1 id="confirmation-title" tabindex="-1">收到啦。</h1>
+          <p class="subtitle">投喂员已经可以看到你的选择 🧋</p>
+        </div>
+
+        <div class="confirmation-summary" aria-label="已选商品">
+          <p id="confirmation-brand">霸王茶姬</p>
+          <strong id="confirmation-name">伯牙绝弦</strong>
+          <span id="confirmation-order">少糖 / 去冰</span>
+        </div>
+
+        <button class="primary-button" type="button" id="restart-button">重新选一次</button>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
