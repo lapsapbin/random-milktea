@@ -1,0 +1,43 @@
+export const initialRestrictions = {
+  noCaffeine: false,
+  lowSugar: false,
+  noIce: false,
+  noDairy: false,
+  underThirty: false,
+};
+
+export const appState = {
+  currentPage: "home",
+  selectedGoal: null,
+  selectedRestrictions: { ...initialRestrictions },
+  recommendationMode: "filtered",
+  currentResultId: null,
+  previousResultId: null,
+  rollCount: 0,
+  auth: {
+    initialized: false,
+    userId: null,
+    isAnonymous: true,
+    error: null,
+  },
+  submission: {
+    status: "idle",
+    error: null,
+    selectionId: null,
+  },
+};
+
+export function resetAppState() {
+  appState.currentPage = "home";
+  appState.selectedGoal = null;
+  appState.selectedRestrictions = { ...initialRestrictions };
+  appState.recommendationMode = "filtered";
+  appState.currentResultId = null;
+  appState.previousResultId = null;
+  appState.rollCount = 0;
+  appState.submission = {
+    status: "idle",
+    error: null,
+    selectionId: null,
+  };
+}
