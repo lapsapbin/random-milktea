@@ -72,4 +72,3 @@ test("returning home preserves state and the recommendation flow still works", (
 
   assert.equal(result.id, "safe-fruit-tea");
 });
-

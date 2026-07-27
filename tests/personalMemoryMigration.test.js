@@ -51,4 +51,3 @@ test("personal memory constraints keep preference and feedback values valid", ()
   assert.match(migration, /sentiment in \('liked', 'disliked'\)/i);
   assert.match(migration, /preference_version >= 1/i);
 });
-

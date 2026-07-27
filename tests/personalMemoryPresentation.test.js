@@ -117,4 +117,3 @@ test("trend summary uses explainable category, refreshing, and sugar rules", () 
     "最近多次选择少糖饮品",
   ]);
 });
-

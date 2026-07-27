@@ -7,6 +7,40 @@
 
 暂无待发布变更。
 
+## [0.3.0] - 2026-07-27
+
+### Added
+
+- 可跳过的匿名用户口味 onboarding；
+- `public.user_preferences` 与 `public.selection_feedback` additive migration；
+- 仅允许用户访问本人偏好、反馈和选择历史的 RLS policies；
+- `memoryService` Personal Memory 数据访问层；
+- 基于显式偏好与最近选择的有界 memory weight adapter；
+- “我的口味”页面、最近选择列表和可解释趋势总结；
+- Personal Memory 数据、RLS、fallback、UI presentation 和导航测试；
+- 局域网 HTTP 移动浏览器可用的安全 UUID v4 fallback。
+
+### Changed
+
+- 应用启动后在匿名身份可用时加载用户偏好和最近选择；
+- 推荐入口在原有筛选和加权逻辑前应用轻量 memory bonus；
+- 当前限制条件继续保持最高优先级；
+- 项目版本更新为 `0.3.0`。
+
+### Security
+
+- Memory 数据继续使用 Supabase Anonymous Authentication；
+- 用户只能读取和修改自己的 preferences 与 feedback；
+- feedback 写入额外校验关联 selection 属于当前用户；
+- 客户端 UUID fallback 使用 `crypto.getRandomValues()`，不使用
+  `Math.random()`。
+
+### Compatibility
+
+- 未配置或无法读取 Personal Memory 时完整回退到 V0.2.1 推荐行为；
+- onboarding 可跳过，查询或保存失败不会阻断原推荐流程；
+- 未修改商品数据或 `recommendation.js` 核心算法。
+
 ## [0.2.1] - 2026-07-27
 
 ### Release hardening

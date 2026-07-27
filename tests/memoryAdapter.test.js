@@ -152,4 +152,3 @@ test("recent selections add only a lightweight history bonus", () => {
   assert.ok(adjusted[0].memoryInfluence.recentBonus <= 1);
   assert.equal(adjusted[1].memoryInfluence.recentBonus, 0);
 });
-

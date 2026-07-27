@@ -195,4 +195,3 @@ export function buildPersonalMemoryViewModel({
     trends,
   };
 }
-

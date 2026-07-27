@@ -183,4 +183,3 @@ test("recent selections are scoped, ordered, and limited", async () => {
 
   assert.deepEqual(recent.map((selection) => selection.id), ["newer"]);
 });
-
