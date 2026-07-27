@@ -1,10 +1,19 @@
 node_modules/
 dist/
 .DS_Store
-.env
-.env.local
 *.local
 
-.vercel
-.env*
+# Local environment files
+.env
+.env.*
 !.env.example
+
+# Deployment platform state
+.vercel/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Ignore an accidental nested workspace without deleting its contents.
+Desktop/

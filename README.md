@@ -2,9 +2,14 @@
 
 一个移动端优先的个性化饮品与甜品推荐应用。用户只需选择当天的需求和不想要的条件，应用便会从真实商品数据中生成一项可解释、具有多样性的推荐，并将最终确认结果安全地保存到云端。
 
-当前版本：**V0.2 — Anonymous Cloud Submission**
+当前生产版本：**V0.2 — Anonymous Cloud Submission**
 
-[在线体验](https://random-milktea.vercel.app) · [V0.2 Release Notes](docs/release-notes-v0.2.md)
+当前发布候选：**V0.2.1 — Release Hardening**
+
+[在线体验](https://random-milktea.vercel.app) ·
+[V0.2.1 Release Notes](docs/release-notes-v0.2.1.md) ·
+[V0.2.1 Release Checklist](docs/release-checklist-v0.2.1.md) ·
+[Changelog](CHANGELOG.md)
 
 ## 项目简介
 
@@ -185,9 +190,13 @@ random-milktea/
 │       └── create_selections_table.sql
 ├── tests/
 ├── docs/
+│   ├── cloudflare-pages-deployment.md
+│   ├── release-checklist-v0.2.1.md
+│   ├── release-notes-v0.2.1.md
 │   └── release-notes-v0.2.md
 ├── index.html
 ├── .env.example
+├── CHANGELOG.md
 ├── package.json
 └── README.md
 ```
@@ -212,7 +221,7 @@ Vite 会在终端输出本地访问地址。
 
 ## 环境变量
 
-本地 `.env` 和 Vercel Project Settings 中需要配置：
+本地 `.env`、Vercel Project Settings 和 Cloudflare Pages Production 环境中需要配置：
 
 ```text
 VITE_SUPABASE_URL=
@@ -348,6 +357,7 @@ window.__RANDOM_MILKTEA_DIAGNOSTICS__
 
 ## Future Roadmap
 
+- **V0.2.1 — Release Hardening**：完成仓库卫生、发布清单和最终人工验收；
 - **V0.3 — Selection Operations**：受保护的管理视图、状态更新和基础记录查询；
 - **V0.4 — Feedback Loop**：显式喜欢/不喜欢反馈和可审计的偏好调整；
 - **V0.5 — Data Maintenance**：商品可用性、价格与配方校验流程；
