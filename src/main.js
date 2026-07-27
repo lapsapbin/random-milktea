@@ -3,7 +3,10 @@ import { appState, resetAppState } from "./appState.js";
 import { initializeAnonymousSession } from "./auth/anonymousAuth.js";
 import { products } from "./data/products.js";
 import { userPreference } from "./data/userPreference.js";
-import { createOnboardingController } from "./onboarding.js";
+import {
+  createOnboardingController,
+  createOnboardingDraftTracker,
+} from "./onboarding.js";
 import {
   explainRecommendation,
   filterProducts,
@@ -24,6 +27,7 @@ import {
 } from "./services/memoryService.js";
 import { adjustProductsWithMemory } from "./services/memoryAdapter.js";
 import { buildPersonalMemoryViewModel } from "./personalMemoryPresentation.js";
+import { returnToHome } from "./pageNavigation.js";
 
 const pages = [...document.querySelectorAll("[data-page]")];
 const restrictionInputs = [...document.querySelectorAll(".restriction-list input")];
@@ -75,7 +79,7 @@ const onboardingController = createOnboardingController({
   getUserPreferences,
   upsertUserPreferences,
 });
-let memoryReturnPage = "home";
+const onboardingDraft = createOnboardingDraftTracker();
 
 function createTextElement(tagName, text, className = "") {
   const element = document.createElement(tagName);
@@ -255,6 +259,14 @@ function collectOnboardingInput() {
   };
 }
 
+function openOnboardingPage() {
+  if (onboardingDraft.shouldHydrate()) {
+    populateOnboardingForm(appState.memory.preferences ?? {});
+  }
+  renderOnboardingFeedback("idle");
+  showPage("onboarding");
+}
+
 function renderSubmissionState(status, message = "") {
   const isSubmitting = status === "submitting";
   const isError = status === "error";
@@ -384,18 +396,11 @@ document.querySelectorAll("[data-goal]").forEach((button) => {
 
 document
   .querySelector("#open-onboarding-button")
-  .addEventListener("click", () => {
-    populateOnboardingForm(appState.memory.preferences ?? {});
-    renderOnboardingFeedback("idle");
-    showPage("onboarding");
-  });
+  .addEventListener("click", openOnboardingPage);
 
 document
   .querySelector("#open-memory-button")
   .addEventListener("click", () => {
-    if (appState.currentPage !== "memory") {
-      memoryReturnPage = appState.currentPage;
-    }
     renderPersonalMemory();
     showPage("memory");
     void refreshPersonalMemory();
@@ -404,14 +409,10 @@ document
 document
   .querySelector("#memory-back-button")
   .addEventListener("click", () => {
-    showPage(memoryReturnPage);
+    returnToHome(showPage);
   });
 
-memorySetupButton.addEventListener("click", () => {
-  populateOnboardingForm(appState.memory.preferences ?? {});
-  renderOnboardingFeedback("idle");
-  showPage("onboarding");
-});
+memorySetupButton.addEventListener("click", openOnboardingPage);
 
 document
   .querySelector("#dismiss-onboarding-button")
@@ -420,6 +421,16 @@ document
 document
   .querySelector("#skip-onboarding-button")
   .addEventListener("click", skipOnboarding);
+
+document
+  .querySelector("#onboarding-home-button")
+  .addEventListener("click", () => {
+    returnToHome(showPage);
+  });
+
+onboardingForm.addEventListener("change", () => {
+  onboardingDraft.markDirty();
+});
 
 onboardingForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -437,6 +448,7 @@ onboardingForm.addEventListener("submit", async (event) => {
     appState.memory.status = result.status;
     appState.memory.preferences = result.preferences;
     appState.memory.onboardingStatus = "saved";
+    onboardingDraft.markSaved();
     renderMemoryPrompt(false);
     renderOnboardingFeedback("saved");
     memoryHomeStatus.textContent = "口味已经记住啦，今天仍按原来的方式帮你选。";
@@ -552,7 +564,9 @@ async function initializeApp() {
       const memory = await onboardingController.load(user.id);
       appState.memory.status = memory.status;
       appState.memory.preferences = memory.preferences;
-      populateOnboardingForm(memory.preferences ?? {});
+      if (onboardingDraft.shouldHydrate()) {
+        populateOnboardingForm(memory.preferences ?? {});
+      }
       renderMemoryPrompt(memory.shouldOffer);
     } catch (memoryError) {
       appState.memory.status = "error";

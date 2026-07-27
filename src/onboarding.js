@@ -97,3 +97,18 @@ export function createOnboardingController({
   return { load, save, skip };
 }
 
+export function createOnboardingDraftTracker() {
+  let isDirty = false;
+
+  return {
+    markDirty() {
+      isDirty = true;
+    },
+    markSaved() {
+      isDirty = false;
+    },
+    shouldHydrate() {
+      return !isDirty;
+    },
+  };
+}

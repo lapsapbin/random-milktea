@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   buildOnboardingPreferences,
   createOnboardingController,
+  createOnboardingDraftTracker,
 } from "../src/onboarding.js";
 
 test("onboarding save normalizes input and persists through memory service", async () => {
@@ -110,3 +111,12 @@ test("onboarding defaults remain optional and use any values", () => {
   );
 });
 
+test("an unsaved onboarding draft is not hydrated over after returning home", () => {
+  const draft = createOnboardingDraftTracker();
+
+  assert.equal(draft.shouldHydrate(), true);
+  draft.markDirty();
+  assert.equal(draft.shouldHydrate(), false);
+  draft.markSaved();
+  assert.equal(draft.shouldHydrate(), true);
+});
