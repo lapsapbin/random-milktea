@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildSelectionPayload,
+  createSelectionId,
   createSelectionService,
 } from "../src/services/selectionService.js";
 
@@ -59,6 +60,43 @@ function createMockClient({ error = null, resultPromise = null } = {}) {
   };
 }
 
+function createFallbackCrypto() {
+  return {
+    getRandomValues(bytes) {
+      bytes.forEach((_, index) => {
+        bytes[index] = index + 1;
+      });
+      return bytes;
+    },
+  };
+}
+
+test("selection id prefers crypto.randomUUID when available", () => {
+  let randomUuidCalls = 0;
+  const id = createSelectionId({
+    randomUUID() {
+      randomUuidCalls += 1;
+      return "native-random-uuid";
+    },
+    getRandomValues() {
+      throw new Error("fallback should not run");
+    },
+  });
+
+  assert.equal(id, "native-random-uuid");
+  assert.equal(randomUuidCalls, 1);
+});
+
+test("selection id uses a secure UUID v4 fallback without randomUUID", () => {
+  const id = createSelectionId(createFallbackCrypto());
+
+  assert.match(
+    id,
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+  );
+  assert.equal(id, "01020304-0506-4708-890a-0b0c0d0e0f10");
+});
+
 test("selection payload includes the anonymous user id and product data", () => {
   const restrictions = {
     noCaffeine: true,
@@ -110,6 +148,20 @@ test("selection service inserts into selections and returns the created record",
   assert.equal(client.calls.records[0].id, "generated-selection-id");
   assert.equal(selection.id, "generated-selection-id");
   assert.equal(selection.user_id, "test-user-id");
+});
+
+test("selection submission works with the secure UUID fallback", async () => {
+  const client = createMockClient();
+  const service = createSelectionService(
+    client,
+    () => createSelectionId(createFallbackCrypto()),
+  );
+
+  const selection = await service.submitSelection(createPayload());
+
+  assert.equal(selection.id, "01020304-0506-4708-890a-0b0c0d0e0f10");
+  assert.equal(client.calls.records.length, 1);
+  assert.equal(client.calls.records[0].user_id, "test-user-id");
 });
 
 test("selection service throws when Supabase returns an insert error", async () => {
