@@ -3,6 +3,7 @@ import { appState, resetAppState } from "./appState.js";
 import { initializeAnonymousSession } from "./auth/anonymousAuth.js";
 import { products } from "./data/products.js";
 import { userPreference } from "./data/userPreference.js";
+import { createOnboardingController } from "./onboarding.js";
 import {
   explainRecommendation,
   filterProducts,
@@ -16,6 +17,13 @@ import {
 import { formatRecommendationExplanation } from "./recommendationPresentation.js";
 import { getSubmissionErrorMessage } from "./submissionFeedback.js";
 import { installDiagnostics } from "./diagnostics.js";
+import {
+  getUserPreferences,
+  getRecentSelections,
+  upsertUserPreferences,
+} from "./services/memoryService.js";
+import { adjustProductsWithMemory } from "./services/memoryAdapter.js";
+import { buildPersonalMemoryViewModel } from "./personalMemoryPresentation.js";
 
 const pages = [...document.querySelectorAll("[data-page]")];
 const restrictionInputs = [...document.querySelectorAll(".restriction-list input")];
@@ -26,6 +34,29 @@ const rollStatus = document.querySelector("#roll-status");
 const emptyResult = document.querySelector("#empty-result");
 const resultActions = document.querySelector("#result-actions");
 const submissionFeedback = document.querySelector("#submission-feedback");
+const memoryPrompt = document.querySelector("#memory-prompt");
+const memoryHomeStatus = document.querySelector("#memory-home-status");
+const onboardingForm = document.querySelector("#onboarding-form");
+const onboardingFeedback = document.querySelector("#onboarding-feedback");
+const saveOnboardingButton = document.querySelector(
+  "#save-onboarding-button",
+);
+const memoryViewFeedback = document.querySelector(
+  "#memory-view-feedback",
+);
+const memoryPreferenceList = document.querySelector(
+  "#memory-preference-list",
+);
+const memoryPreferencesEmpty = document.querySelector(
+  "#memory-preferences-empty",
+);
+const memoryTrendList = document.querySelector("#memory-trend-list");
+const memoryTrendsEmpty = document.querySelector("#memory-trends-empty");
+const memoryHistoryList = document.querySelector("#memory-history-list");
+const memoryHistoryEmpty = document.querySelector(
+  "#memory-history-empty",
+);
+const memorySetupButton = document.querySelector("#memory-setup-button");
 const resultFields = {
   emoji: document.querySelector("#result-emoji"),
   price: document.querySelector("#result-price"),
@@ -40,6 +71,189 @@ const confirmationFields = {
   order: document.querySelector("#confirmation-order"),
 };
 const refreshDiagnostics = installDiagnostics({ state: appState });
+const onboardingController = createOnboardingController({
+  getUserPreferences,
+  upsertUserPreferences,
+});
+let memoryReturnPage = "home";
+
+function createTextElement(tagName, text, className = "") {
+  const element = document.createElement(tagName);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function renderMemoryViewFeedback(status, message = "") {
+  memoryViewFeedback.hidden = !message;
+  memoryViewFeedback.textContent = message;
+  memoryViewFeedback.classList.toggle(
+    "memory-view-feedback--error",
+    status === "error",
+  );
+}
+
+function renderPersonalMemory() {
+  const viewModel = buildPersonalMemoryViewModel({
+    preferences: appState.memory.preferences,
+    recentSelections: appState.memory.recentSelections,
+    products,
+  });
+
+  memoryPreferenceList.replaceChildren(
+    ...viewModel.preferenceItems.map((item) => {
+      const row = document.createElement("div");
+      row.className = "memory-preference-item";
+      row.append(
+        createTextElement("span", item.icon),
+        createTextElement("span", item.label, "memory-preference-item__label"),
+        createTextElement("strong", item.value),
+      );
+      return row;
+    }),
+  );
+  memoryPreferenceList.hidden = !viewModel.hasPreferences;
+  memoryPreferencesEmpty.hidden = viewModel.hasPreferences;
+  memorySetupButton.textContent = viewModel.hasPreferences
+    ? "更新我的口味"
+    : "设置我的口味";
+
+  memoryTrendList.replaceChildren(
+    ...viewModel.trends.map((trend) =>
+      createTextElement("li", trend),
+    ),
+  );
+  memoryTrendList.hidden = !viewModel.hasTrends;
+  memoryTrendsEmpty.hidden = viewModel.hasTrends;
+
+  memoryHistoryList.replaceChildren(
+    ...viewModel.historyItems.map((item) => {
+      const row = document.createElement("li");
+      const time = createTextElement("time", item.time);
+      row.append(
+        createTextElement("strong", item.name),
+        createTextElement("span", item.brand),
+        time,
+      );
+      return row;
+    }),
+  );
+  memoryHistoryList.hidden = !viewModel.hasHistory;
+  memoryHistoryEmpty.hidden = viewModel.hasHistory;
+}
+
+async function refreshPersonalMemory() {
+  renderPersonalMemory();
+
+  if (!appState.auth.userId) {
+    renderMemoryViewFeedback(
+      "error",
+      "云端身份暂时不可用，当前展示本地已加载的内容。",
+    );
+    return;
+  }
+
+  renderMemoryViewFeedback("loading", "正在更新记忆…");
+  const [preferencesResult, historyResult] = await Promise.allSettled([
+    getUserPreferences(appState.auth.userId),
+    getRecentSelections(appState.auth.userId, 10),
+  ]);
+  const errors = [];
+
+  if (preferencesResult.status === "fulfilled") {
+    appState.memory.preferences = preferencesResult.value;
+  } else {
+    errors.push(preferencesResult.reason);
+  }
+
+  if (historyResult.status === "fulfilled") {
+    appState.memory.recentSelections = historyResult.value;
+  } else {
+    errors.push(historyResult.reason);
+  }
+
+  renderPersonalMemory();
+
+  if (errors.length > 0) {
+    appState.memory.error = errors[0];
+    console.error(
+      "Personal memory view refresh failed; using cached data.",
+      errors[0],
+    );
+    renderMemoryViewFeedback(
+      "error",
+      "暂时无法更新全部内容，已展示目前保存的记忆。",
+    );
+  } else {
+    appState.memory.error = null;
+    renderMemoryViewFeedback("success");
+  }
+}
+
+function renderMemoryPrompt(visible) {
+  memoryPrompt.hidden = !visible;
+}
+
+function renderOnboardingFeedback(status, message = "") {
+  const isSaving = status === "saving";
+  const isError = status === "error";
+
+  saveOnboardingButton.disabled = isSaving;
+  saveOnboardingButton.setAttribute("aria-busy", String(isSaving));
+  saveOnboardingButton.textContent = isSaving ? "正在保存…" : "记住这些";
+  onboardingFeedback.hidden = !message;
+  onboardingFeedback.textContent = message;
+  onboardingFeedback.classList.toggle(
+    "onboarding-feedback--error",
+    isError,
+  );
+}
+
+function populateOnboardingForm(preferences = {}) {
+  const categories = new Set(preferences.preferred_categories ?? []);
+  const tasteProfiles = new Set(
+    preferences.preferred_taste_profiles ?? [],
+  );
+
+  onboardingForm
+    .querySelectorAll('input[name="preferred_categories"]')
+    .forEach((input) => {
+      input.checked = categories.has(input.value);
+    });
+  onboardingForm
+    .querySelectorAll('input[name="preferred_taste_profiles"]')
+    .forEach((input) => {
+      input.checked = tasteProfiles.has(input.value);
+    });
+
+  const sweetness =
+    preferences.preferred_sweetness_level ?? "any";
+  const temperature = preferences.preferred_temperature ?? "any";
+  const sweetnessInput = onboardingForm.querySelector(
+    `input[name="preferred_sweetness_level"][value="${sweetness}"]`,
+  );
+  const temperatureInput = onboardingForm.querySelector(
+    `input[name="preferred_temperature"][value="${temperature}"]`,
+  );
+
+  if (sweetnessInput) sweetnessInput.checked = true;
+  if (temperatureInput) temperatureInput.checked = true;
+}
+
+function collectOnboardingInput() {
+  const formData = new FormData(onboardingForm);
+
+  return {
+    preferred_categories: formData.getAll("preferred_categories"),
+    preferred_taste_profiles: formData.getAll(
+      "preferred_taste_profiles",
+    ),
+    preferred_sweetness_level:
+      formData.get("preferred_sweetness_level") ?? "any",
+    preferred_temperature:
+      formData.get("preferred_temperature") ?? "any",
+  };
+}
 
 function renderSubmissionState(status, message = "") {
   const isSubmitting = status === "submitting";
@@ -87,6 +301,14 @@ function resetInterface() {
   showPage("home");
 }
 
+function skipOnboarding() {
+  const skipped = onboardingController.skip();
+  appState.memory.onboardingStatus = skipped.status;
+  renderMemoryPrompt(false);
+  renderOnboardingFeedback("idle");
+  showPage("home");
+}
+
 function renderResult(product) {
   const hasResult = product !== null;
 
@@ -104,6 +326,18 @@ function renderResult(product) {
   const explanation = explainRecommendation(product, userPreference, {
     rollCount: appState.rollCount,
   });
+  const memoryReasons = product.memoryInfluence?.reasons ?? [];
+  const rerollReasons = explanation.reasons.filter(
+    (reason) => reason === "换个口味看看",
+  );
+  const regularReasons = explanation.reasons.filter(
+    (reason) => reason !== "换个口味看看",
+  );
+  explanation.reasons = [
+    ...rerollReasons,
+    ...memoryReasons,
+    ...regularReasons,
+  ];
   resultFields.reason.textContent = formatRecommendationExplanation(
     explanation,
     getRecommendationReason(product, appState.selectedGoal),
@@ -117,8 +351,12 @@ function renderConfirmation(product) {
 }
 
 function prepareResult(mode = "filtered", isReroll = false) {
-  const candidates = filterProducts(
+  const memoryAdjustedProducts = adjustProductsWithMemory(
+    appState.memory,
     products,
+  );
+  const candidates = filterProducts(
+    memoryAdjustedProducts,
     appState.selectedGoal,
     appState.selectedRestrictions,
   );
@@ -142,6 +380,77 @@ document.querySelectorAll("[data-goal]").forEach((button) => {
     appState.selectedGoal = button.dataset.goal;
     showPage("restrictions");
   });
+});
+
+document
+  .querySelector("#open-onboarding-button")
+  .addEventListener("click", () => {
+    populateOnboardingForm(appState.memory.preferences ?? {});
+    renderOnboardingFeedback("idle");
+    showPage("onboarding");
+  });
+
+document
+  .querySelector("#open-memory-button")
+  .addEventListener("click", () => {
+    if (appState.currentPage !== "memory") {
+      memoryReturnPage = appState.currentPage;
+    }
+    renderPersonalMemory();
+    showPage("memory");
+    void refreshPersonalMemory();
+  });
+
+document
+  .querySelector("#memory-back-button")
+  .addEventListener("click", () => {
+    showPage(memoryReturnPage);
+  });
+
+memorySetupButton.addEventListener("click", () => {
+  populateOnboardingForm(appState.memory.preferences ?? {});
+  renderOnboardingFeedback("idle");
+  showPage("onboarding");
+});
+
+document
+  .querySelector("#dismiss-onboarding-button")
+  .addEventListener("click", skipOnboarding);
+
+document
+  .querySelector("#skip-onboarding-button")
+  .addEventListener("click", skipOnboarding);
+
+onboardingForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (appState.memory.onboardingStatus === "saving") return;
+
+  appState.memory.onboardingStatus = "saving";
+  appState.memory.error = null;
+  renderOnboardingFeedback("saving", "正在记住你的口味…");
+
+  try {
+    const result = await onboardingController.save(
+      appState.auth.userId,
+      collectOnboardingInput(),
+    );
+    appState.memory.status = result.status;
+    appState.memory.preferences = result.preferences;
+    appState.memory.onboardingStatus = "saved";
+    renderMemoryPrompt(false);
+    renderOnboardingFeedback("saved");
+    memoryHomeStatus.textContent = "口味已经记住啦，今天仍按原来的方式帮你选。";
+    memoryHomeStatus.hidden = false;
+    showPage("home");
+  } catch (error) {
+    appState.memory.onboardingStatus = "error";
+    appState.memory.error = error;
+    console.error("Personal memory save failed:", error);
+    renderOnboardingFeedback(
+      "error",
+      "这次没有保存成功，请稍后再试；也可以先跳过继续使用。",
+    );
+  }
 });
 
 restrictionInputs.forEach((input) => {
@@ -238,6 +547,39 @@ async function initializeApp() {
     const user = await initializeAnonymousSession();
     appState.auth.userId = user.id;
     appState.auth.isAnonymous = user.is_anonymous ?? true;
+
+    try {
+      const memory = await onboardingController.load(user.id);
+      appState.memory.status = memory.status;
+      appState.memory.preferences = memory.preferences;
+      populateOnboardingForm(memory.preferences ?? {});
+      renderMemoryPrompt(memory.shouldOffer);
+    } catch (memoryError) {
+      appState.memory.status = "error";
+      appState.memory.error = memoryError;
+      renderMemoryPrompt(false);
+      console.error(
+        "Personal memory load failed; continuing without memory.",
+        memoryError,
+      );
+    }
+
+    try {
+      appState.memory.recentSelections = await getRecentSelections(
+        user.id,
+        10,
+      );
+    } catch (historyError) {
+      appState.memory.recentSelections = [];
+      console.error(
+        "Recent selection load failed; continuing without history.",
+        historyError,
+      );
+    }
+
+    if (appState.currentPage === "memory") {
+      renderPersonalMemory();
+    }
   } catch (error) {
     appState.auth.error = error;
     console.error("云端连接失败，暂时使用本地模式。", error);

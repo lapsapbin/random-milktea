@@ -356,7 +356,7 @@ window.__RANDOM_MILKTEA_DIAGNOSTICS__
 ## Future Roadmap
 
 - **V0.2.1 — Release Hardening**：完成仓库卫生、发布清单和最终人工验收；
-- **V0.3 — Selection Operations**：受保护的管理视图、状态更新和基础记录查询；
+- **V0.3.0 — Personal Memory**：分阶段加入用户偏好、选择反馈和本人历史的数据层，再逐步接入轻量 UI 与可解释推荐；
 - **V0.4 — Feedback Loop**：显式喜欢/不喜欢反馈和可审计的偏好调整；
 - **V0.5 — Data Maintenance**：商品可用性、价格与配方校验流程；
 - **Later**：在隐私和可解释性前提下评估历史推荐质量与更完善的端到端测试。

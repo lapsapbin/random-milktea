@@ -20,6 +20,13 @@ export const appState = {
     isAnonymous: true,
     error: null,
   },
+  memory: {
+    status: "idle",
+    preferences: null,
+    recentSelections: [],
+    onboardingStatus: "idle",
+    error: null,
+  },
   submission: {
     status: "idle",
     error: null,

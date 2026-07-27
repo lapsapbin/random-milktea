@@ -13,9 +13,12 @@
   </head>
   <body>
     <main class="app-shell" id="app">
-      <header class="brand" aria-label="应用名称">
+      <header class="brand" aria-label="应用导航">
         <span class="brand__mark" aria-hidden="true">🧋</span>
         <span>今天喝什么</span>
+        <button class="brand__memory" type="button" id="open-memory-button">
+          我的口味
+        </button>
       </header>
 
       <section class="page" data-page="home" aria-labelledby="home-title">
@@ -24,6 +27,30 @@
           <h1 id="home-title" tabindex="-1">今天想要什么？</h1>
           <p class="subtitle">不用认真想，凭第一感觉点一个就好。</p>
         </div>
+
+        <aside class="memory-prompt" id="memory-prompt" aria-labelledby="memory-prompt-title" hidden>
+          <div>
+            <p class="memory-prompt__eyebrow">可选 · 约 30 秒</p>
+            <h2 id="memory-prompt-title">要不要先记住你的口味？</h2>
+            <p>下次回来时，可以继续使用这份偏好。</p>
+          </div>
+          <div class="memory-prompt__actions">
+            <button class="secondary-button" type="button" id="open-onboarding-button">
+              设置我的口味
+            </button>
+            <button class="text-button text-button--muted" type="button" id="dismiss-onboarding-button">
+              以后再说
+            </button>
+          </div>
+        </aside>
+
+        <p
+          class="memory-home-status"
+          id="memory-home-status"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <div class="button-list" aria-label="选择今天的心情">
           <button class="choice-button" type="button" data-goal="energy">
@@ -44,6 +71,171 @@
           </button>
           <button class="primary-button" type="button" id="surprise-button">
             完全不想选，直接替我决定
+          </button>
+        </div>
+      </section>
+
+      <section class="page" data-page="onboarding" aria-labelledby="onboarding-title" hidden>
+        <div class="page__intro">
+          <p class="eyebrow">我的口味</p>
+          <h1 id="onboarding-title" tabindex="-1">先记住一点点就好。</h1>
+          <p class="subtitle">都可以不选，也可以随时跳过，不影响今天的推荐。</p>
+        </div>
+
+        <form id="onboarding-form">
+          <fieldset class="preference-group">
+            <legend>平时更常喝什么？</legend>
+            <p>可多选，也可以不选。</p>
+            <div class="preference-options">
+              <label class="preference-option">
+                <input type="checkbox" name="preferred_categories" value="milk-tea" />
+                <span>奶茶</span>
+              </label>
+              <label class="preference-option">
+                <input type="checkbox" name="preferred_categories" value="fruit-tea" />
+                <span>果茶</span>
+              </label>
+              <label class="preference-option">
+                <input type="checkbox" name="preferred_categories" value="coffee" />
+                <span>咖啡</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="preference-group">
+            <legend>喜欢怎样的感觉？</legend>
+            <p>可多选，也可以不选。</p>
+            <div class="preference-options">
+              <label class="preference-option">
+                <input type="checkbox" name="preferred_taste_profiles" value="refreshing" />
+                <span>清爽</span>
+              </label>
+              <label class="preference-option">
+                <input type="checkbox" name="preferred_taste_profiles" value="sweet" />
+                <span>甜甜</span>
+              </label>
+              <label class="preference-option">
+                <input type="checkbox" name="preferred_taste_profiles" value="rich" />
+                <span>浓郁</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="preference-group">
+            <legend>习惯的甜度</legend>
+            <div class="preference-options">
+              <label class="preference-option">
+                <input type="radio" name="preferred_sweetness_level" value="low" />
+                <span>少糖</span>
+              </label>
+              <label class="preference-option">
+                <input type="radio" name="preferred_sweetness_level" value="normal" />
+                <span>正常</span>
+              </label>
+              <label class="preference-option">
+                <input type="radio" name="preferred_sweetness_level" value="sweet" />
+                <span>甜</span>
+              </label>
+              <label class="preference-option">
+                <input type="radio" name="preferred_sweetness_level" value="any" checked />
+                <span>无所谓</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="preference-group">
+            <legend>习惯的温度</legend>
+            <div class="preference-options">
+              <label class="preference-option">
+                <input type="radio" name="preferred_temperature" value="ice" />
+                <span>冰</span>
+              </label>
+              <label class="preference-option">
+                <input type="radio" name="preferred_temperature" value="hot" />
+                <span>热</span>
+              </label>
+              <label class="preference-option">
+                <input type="radio" name="preferred_temperature" value="any" checked />
+                <span>无所谓</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <p
+            class="onboarding-feedback"
+            id="onboarding-feedback"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+
+          <div class="actions">
+            <button class="primary-button" type="submit" id="save-onboarding-button">
+              记住这些
+            </button>
+            <button class="text-button text-button--muted" type="button" id="skip-onboarding-button">
+              跳过，直接开始
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="page" data-page="memory" aria-labelledby="memory-title" hidden>
+        <div class="page__intro page__intro--compact">
+          <p class="eyebrow">Personal Memory</p>
+          <h1 id="memory-title" tabindex="-1">我的口味</h1>
+          <p class="subtitle">这里是 sipplz 目前记住的内容。</p>
+        </div>
+
+        <p
+          class="memory-view-feedback"
+          id="memory-view-feedback"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
+
+        <section class="memory-section" aria-labelledby="memory-preferences-title">
+          <div class="memory-section__heading">
+            <h2 id="memory-preferences-title">口味偏好</h2>
+            <span aria-hidden="true">🌿</span>
+          </div>
+          <div class="memory-preference-list" id="memory-preference-list"></div>
+          <div class="memory-empty" id="memory-preferences-empty" hidden>
+            <p>还没有保存口味偏好。</p>
+            <span>不设置也没关系，仍然可以直接 Roll。</span>
+          </div>
+        </section>
+
+        <section class="memory-section" aria-labelledby="memory-trends-title">
+          <div class="memory-section__heading">
+            <h2 id="memory-trends-title">最近趋势</h2>
+            <span aria-hidden="true">✨</span>
+          </div>
+          <ul class="memory-trend-list" id="memory-trend-list"></ul>
+          <div class="memory-empty" id="memory-trends-empty" hidden>
+            <p>再多选几次，就能看到简单趋势。</p>
+          </div>
+        </section>
+
+        <section class="memory-section" aria-labelledby="memory-history-title">
+          <div class="memory-section__heading">
+            <h2 id="memory-history-title">最近喝过</h2>
+            <span aria-hidden="true">🕰️</span>
+          </div>
+          <ul class="memory-history-list" id="memory-history-list"></ul>
+          <div class="memory-empty" id="memory-history-empty" hidden>
+            <p>还没有最近选择。</p>
+            <span>确认一杯之后，它会出现在这里。</span>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button class="secondary-button" type="button" id="memory-setup-button">
+            设置我的口味
+          </button>
+          <button class="text-button" type="button" id="memory-back-button">
+            返回
           </button>
         </div>
       </section>
