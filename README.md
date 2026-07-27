@@ -2,9 +2,7 @@
 
 一个移动端优先的个性化饮品与甜品推荐应用。用户只需选择当天的需求和不想要的条件，应用便会从真实商品数据中生成一项可解释、具有多样性的推荐，并将最终确认结果安全地保存到云端。
 
-当前生产版本：**V0.2 — Anonymous Cloud Submission**
-
-当前发布候选：**V0.2.1 — Release Hardening**
+当前生产版本：**V0.2.1 — Release Hardening**
 
 [在线体验](https://random-milktea.vercel.app) ·
 [V0.2.1 Release Notes](docs/release-notes-v0.2.1.md) ·

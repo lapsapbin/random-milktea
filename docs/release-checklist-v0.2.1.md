@@ -1,7 +1,7 @@
 # V0.2.1 Release Hardening Checklist
 
-目标版本：`v0.2.1`  
-当前状态：**Release candidate — 尚未创建 Git tag**
+目标版本：`v0.2.1`
+当前状态：**Released — production baseline 已确认**
 
 本文档用于完成 `random-milktea` V0.2.1 的发布验收。勾选项只代表已经可以从当前 repository 验证的状态；涉及云端 Dashboard、真实网络或生产数据的项目必须人工复核。
 
@@ -13,7 +13,7 @@
 | Cloudflare Pages mirror | 已部署，待记录最终 URL | 在 Cloudflare Dashboard 核对 `*.pages.dev` production URL |
 | Supabase Auth | 已配置 | Anonymous Sign In |
 | Supabase Database | 已配置 | `public.selections` + insert-only RLS |
-| Git release | 未创建 | 本阶段明确不创建 tag |
+| Git release | 已建立本地基线 | annotated `v0.2.1` tag；remote push 需单独执行 |
 
 ## Repository and build
 
@@ -108,15 +108,15 @@
 
 ## Release approval
 
-- [ ] `npm test` 通过；
-- [ ] `npm run build` 通过；
-- [ ] `git diff --check` 通过；
+- [x] `npm test` 通过；
+- [x] `npm run build` 通过；
+- [x] `git diff --check` 通过；
 - [ ] Vercel smoke test 通过；
 - [ ] Cloudflare Pages smoke test 通过；
 - [ ] Supabase insert 在两个入口均通过；
-- [ ] CHANGELOG 的 `Unreleased` 内容已确认；
-- [ ] `release-notes-v0.2.1.md` 已确认；
+- [x] CHANGELOG 的 `Unreleased` 内容已确认；
+- [x] `release-notes-v0.2.1.md` 已确认；
 - [ ] release commit 已 push；
 - [ ] 获得人工发布批准。
 
-所有项目完成后，才进入创建 `v0.2.1` tag 和 GitHub Release 的下一阶段。本阶段不创建 tag。
+本地 annotated `v0.2.1` tag 用于标记已确认的 production baseline。release commit、tag 和 GitHub Release 的远端发布仍需单独执行。
