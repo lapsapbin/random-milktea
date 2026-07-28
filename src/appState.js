@@ -8,7 +8,9 @@ export const initialRestrictions = {
 
 export const appState = {
   currentPage: "home",
+  selectionMode: "surprise",
   selectedGoal: null,
+  selectedBrand: null,
   selectedRestrictions: { ...initialRestrictions },
   recommendationMode: "filtered",
   currentResultId: null,
@@ -24,6 +26,7 @@ export const appState = {
     status: "idle",
     preferences: null,
     recentSelections: [],
+    feedbackHistory: [],
     onboardingStatus: "idle",
     error: null,
   },
@@ -32,11 +35,18 @@ export const appState = {
     error: null,
     selectionId: null,
   },
+  feedback: {
+    status: "idle",
+    error: null,
+    sentiment: null,
+  },
 };
 
 export function resetAppState() {
   appState.currentPage = "home";
+  appState.selectionMode = "surprise";
   appState.selectedGoal = null;
+  appState.selectedBrand = null;
   appState.selectedRestrictions = { ...initialRestrictions };
   appState.recommendationMode = "filtered";
   appState.currentResultId = null;
@@ -46,5 +56,10 @@ export function resetAppState() {
     status: "idle",
     error: null,
     selectionId: null,
+  };
+  appState.feedback = {
+    status: "idle",
+    error: null,
+    sentiment: null,
   };
 }

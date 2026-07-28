@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light;
+
+  /* Color */
+  --color-canvas: #f8f2ea;
+  --color-canvas-warm: #f2e5d8;
+  --color-surface: #fffdf9;
+  --color-surface-soft: #f3e7db;
+  --color-surface-muted: #ead9ca;
+  --color-ink: #3d302b;
+  --color-ink-muted: #796b64;
+  --color-brand: #b8644f;
+  --color-brand-strong: #984b3b;
+  --color-border: #e7d9ce;
+  --color-border-strong: #d8c2b3;
+  --color-on-brand: #fffaf6;
+  --color-focus-ring: rgba(122, 64, 51, 0.35);
+  --color-canvas-glow: rgba(232, 202, 175, 0.36);
+  --color-surface-glass: rgba(255, 253, 249, 0.86);
+  --color-surface-glass-soft: rgba(255, 253, 249, 0.76);
+  --color-brand-shadow: rgba(184, 100, 79, 0.2);
+
+  /* Spacing — 4px base scale */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Radius */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+
+  /* Shadow */
+  --shadow-sm: 0 6px 20px rgba(86, 58, 45, 0.055);
+  --shadow-md: 0 14px 36px rgba(86, 58, 45, 0.08);
+  --shadow-lg: 0 18px 50px rgba(86, 58, 45, 0.1);
+  --shadow-brand: 0 10px 24px var(--color-brand-shadow);
+
+  /* Typography */
+  --font-family-sans:
+    Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
+    sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-body: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
+  --font-size-2xl: 28px;
+  --font-size-display: clamp(30px, 8.5vw, 40px);
+  --font-weight-regular: 400;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
+  --font-weight-heavy: 850;
+  --line-height-tight: 1.18;
+  --line-height-heading: 1.35;
+  --line-height-body: 1.7;
+  --line-height-copy: 1.55;
+  --tracking-tight: -0.035em;
+  --tracking-label: 0.08em;
+  --tracking-eyebrow: 0.12em;
+
+  /* V0.4 compatibility aliases */
+  --background: var(--color-canvas);
+  --surface: var(--color-surface);
+  --surface-soft: var(--color-surface-soft);
+  --text: var(--color-ink);
+  --muted: var(--color-ink-muted);
+  --accent: var(--color-brand);
+  --accent-dark: var(--color-brand-strong);
+  --border: var(--color-border);
+  --focus: var(--color-brand-strong);
+  --radius-medium: var(--radius-md);
+  --radius-large: var(--radius-lg);
+  --shadow: var(--shadow-lg);
+}

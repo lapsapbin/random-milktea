@@ -5,6 +5,7 @@ import {
   buildPersonalMemoryViewModel,
   buildPreferenceItems,
   buildRecentSelectionItems,
+  summarizeFeedbackPatterns,
   summarizeMemoryTrends,
 } from "../src/personalMemoryPresentation.js";
 
@@ -14,16 +15,22 @@ const products = [
     name: "蜜桃果茶",
     brand: "测试茶铺",
     category: "fruit-tea",
+    flavors: ["peach", "lemon"],
     goals: ["refreshing"],
     tags: ["fruit", "refreshing"],
+    temperatures: ["iced"],
+    sweetnessLevel: 2,
   },
   {
     id: "milk-tea",
     name: "经典奶茶",
     brand: "测试茶铺",
     category: "milk-tea",
+    flavors: ["coconut"],
     goals: ["comfort"],
     tags: ["sweet"],
+    temperatures: ["hot"],
+    sweetnessLevel: 3,
   },
 ];
 
@@ -112,8 +119,69 @@ test("trend summary uses explainable category, refreshing, and sugar rules", () 
   );
 
   assert.deepEqual(trends, [
-    "最近更常选择果茶",
-    "最近偏好清爽口味",
-    "最近多次选择少糖饮品",
+    "最近更常选择果茶（2 次）",
+    "柠檬是最近出现最多的风味（2 次）",
+    "最近更常选择冰饮（2 次）",
+    "最近更常选择少糖（2 次）",
   ]);
+});
+
+test("feedback summary separates liked and disliked patterns", () => {
+  const summary = summarizeFeedbackPatterns([
+    {
+      sentiment: "liked",
+      category: "fruit-tea",
+      flavors: ["lemon"],
+    },
+    {
+      sentiment: "liked",
+      category: "fruit-tea",
+      flavors: ["lemon"],
+    },
+    {
+      sentiment: "disliked",
+      category: "milk-tea",
+      flavors: ["coconut"],
+    },
+  ]);
+
+  assert.deepEqual(summary.likedCategories, ["fruit-tea"]);
+  assert.deepEqual(summary.likedFlavors, ["lemon"]);
+  assert.deepEqual(summary.dislikedCategories, ["milk-tea"]);
+  assert.deepEqual(summary.dislikedFlavors, ["coconut"]);
+});
+
+test("enhanced memory view model exposes presentation collections", () => {
+  const viewModel = buildPersonalMemoryViewModel({
+    preferences: {
+      preferred_categories: ["fruit-tea"],
+    },
+    recentSelections: [
+      {
+        id: "selection-1",
+        product_id: "peach-tea",
+        order_details: { default_order: "少糖 / 去冰" },
+      },
+      {
+        id: "selection-2",
+        product_id: "peach-tea",
+        order_details: { default_order: "少糖 / 去冰" },
+      },
+    ],
+    feedbackHistory: [
+      {
+        sentiment: "liked",
+        category: "fruit-tea",
+        flavors: ["lemon"],
+      },
+    ],
+    products,
+  });
+
+  assert.equal(viewModel.preferences, viewModel.preferenceItems);
+  assert.equal(viewModel.recentTrends, viewModel.trends);
+  assert.equal(viewModel.history, viewModel.historyItems);
+  assert.equal(viewModel.likedPatterns[0].label, "果茶");
+  assert.equal(viewModel.hasFeedbackPatterns, true);
+  assert.equal(viewModel.behaviorSummary, "基于最近 2 次选择和 1 次反馈");
 });
