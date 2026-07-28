@@ -1,6 +1,6 @@
 # random-milktea V0.2 Release Notes
 
-发布日期：2026-07-25  
+发布日期：2026-07-25
 版本主题：**Anonymous Cloud Submission**
 
 ## Release Summary
@@ -92,4 +92,3 @@ V0.2 将 `random-milktea` 从本地推荐 Demo 升级为可以在生产环境使
 6. 在 Vercel Production 环境配置相同的前端变量并重新部署。
 
 不要在浏览器或 Vercel 前端环境中使用 Supabase `service_role` key。
-

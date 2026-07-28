@@ -1,6 +1,6 @@
 # random-milktea V0.2.1 Release Notes
 
-状态：**Release candidate**  
+状态：**Released**
 版本主题：**Release Hardening**
 
 ## Release Summary
@@ -46,16 +46,13 @@ git diff --check
 - personal preference profile 不会自动学习；
 - 商品价格、库存和部分配方 metadata 不是实时数据；
 - 没有用户历史、管理员后台、通知或完整端到端 CI；
-- 创建正式 tag 前仍需完成两个入口的人工 smoke test 和 Supabase insert 核对。
+- 不同生产入口仍需按 release checklist 定期执行 smoke test 和 Supabase insert 核对。
 
 ## Release procedure
 
 1. 完成 `release-checklist-v0.2.1.md`；
 2. 检查所有计划发布的文件；
-3. 提交并 push release commit；
-4. 核对 Vercel 与 Cloudflare Pages production；
-5. 核对两个入口产生的 Supabase selection；
-6. 人工批准后再创建 `v0.2.1` tag 和 GitHub Release。
-
-本阶段不创建 tag。
-
+3. 创建 release commit；
+4. 核对 production build 与线上静态资源指纹；
+5. 创建 annotated `v0.2.1` tag；
+6. 按需 push release commit、tag 并创建 GitHub Release。

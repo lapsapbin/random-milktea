@@ -2,20 +2,20 @@
 
 一个移动端优先的个性化饮品与甜品推荐应用。用户只需选择当天的需求和不想要的条件，应用便会从真实商品数据中生成一项可解释、具有多样性的推荐，并将最终确认结果安全地保存到云端。
 
-当前生产版本：**V0.2 — Anonymous Cloud Submission**
+当前生产版本：**V0.2.1 — Release Hardening**
 
-当前发布候选：**V0.2.1 — Release Hardening**
+当前发布候选：**V0.3.0 — Personal Memory**
 
-[在线体验](https://random-milktea.vercel.app) ·
-[V0.2.1 Release Notes](docs/release-notes-v0.2.1.md) ·
-[V0.2.1 Release Checklist](docs/release-checklist-v0.2.1.md) ·
+[在线体验](https://sipplz.com) ·
+[Personal Memory Architecture](docs/personal-memory.md) ·
+[V0.3.0 Release Checklist](docs/release-checklist-v0.3.0.md) ·
 [Changelog](CHANGELOG.md)
 
 ## 项目简介
 
 `random-milktea` 解决的是一个很小但高频的问题：面对饮品和甜品菜单时，不必反复比较，也能快速获得一个符合当下需求的选择。
 
-项目从一个静态页面流程逐步演进为完整的前端产品基线，包含真实商品数据、可解释的个性化推荐、匿名身份、云端提交、生产部署和自动化验证。整体坚持少依赖、模块职责清晰和初学者可读性优先。
+项目从一个静态页面流程逐步演进为完整的前端产品基线，包含真实商品数据、可解释的个性化推荐、匿名身份、云端提交和 Personal Memory。用户可以选择保存长期口味、查看最近选择与简单趋势；没有 Memory 时仍完整保留原推荐体验。
 
 ## 用户场景
 
@@ -23,11 +23,11 @@
 
 1. 用户选择“提神续命”“甜甜安慰”“清爽解渴”或“吃点蛋糕”等当日目标；
 2. 用户可排除咖啡因、过甜、冰饮、乳制品或超过预算的商品；
-3. 系统根据商品属性和 personal preference profile 生成推荐；
+3. 系统根据商品属性、personal preference profile 和可用的 Personal Memory 生成推荐；
 4. 用户查看推荐理由，也可以再次 Roll；
 5. 用户确认选择后，应用使用匿名身份将记录保存至 Supabase。
 
-整个流程不要求注册、邮箱或登录页面，适合手机浏览器和轻量决策场景。
+首次访问时可以选择填写口味偏好，也可以直接跳过。整个流程不要求注册、邮箱或登录页面，适合手机浏览器和轻量决策场景。
 
 ## 核心功能
 
@@ -40,8 +40,13 @@
 - 空候选池提示和再次 Roll；
 - Supabase Anonymous Authentication 自动创建或恢复匿名身份；
 - `public.selections` 云端选择记录；
+- 可跳过的 Personal Memory onboarding；
+- `public.user_preferences` 长期显式偏好；
+- 最近选择历史与非 AI 趋势总结；
+- 有上限、可解释且不会绕过限制条件的 Memory 权重修正；
+- “我的口味”移动端页面；
 - 提交加载状态、重复点击防护、成功反馈和失败重试；
-- Row Level Security 限制用户只能插入自己的记录；
+- Row Level Security 限制用户只能访问自己的记录；
 - 不暴露身份或密钥的轻量生产诊断；
 - 移动端优先布局和基础无障碍支持。
 
@@ -50,11 +55,11 @@
 | 层级 | 技术 |
 | --- | --- |
 | Frontend | Vite、Vanilla JavaScript、HTML、CSS、ES Modules |
-| Recommendation | 本地商品数据、规则筛选、个性化加权随机 |
+| Recommendation | 本地商品数据、规则筛选、Memory adapter、个性化加权随机 |
 | Authentication | Supabase Anonymous Authentication |
-| Database | Supabase PostgreSQL、Row Level Security |
+| Database | Supabase PostgreSQL：selections、user_preferences、selection_feedback |
 | Testing | Node.js 内置 test runner |
-| Deployment | Vercel、Cloudflare Pages mirror |
+| Deployment | Tencent Cloud VPS + Nginx；Vercel、Cloudflare Pages mirror |
 
 生产依赖仅包含 `@supabase/supabase-js`。
 
@@ -62,35 +67,43 @@
 
 ```mermaid
 flowchart TD
-    U["User"] --> F["Static Frontend<br/>Vercel / Cloudflare Pages"]
-    F --> R["Recommendation Engine<br/>Filter + Personalized Weight + Diversity"]
+    U["User"] --> F["Vite + Vanilla JavaScript Frontend"]
+    F --> M["Personal Memory UI"]
+    F --> R["Recommendation Engine<br/>Memory Adapter + Filter + Weighted Random"]
     R --> F
     F --> A["Supabase Anonymous Auth"]
-    A --> D["Supabase PostgreSQL<br/>public.selections"]
+    A --> S["memoryService / selectionService"]
+    S --> D["Supabase PostgreSQL<br/>selections + user_preferences + selection_feedback"]
+    D --> S
+    S --> M
 ```
 
 ### Frontend
 
 - Vite 负责本地开发与生产构建；
-- Vanilla JavaScript 管理四个页面状态和用户交互；
-- Recommendation Engine 在浏览器本地完成筛选、权重计算、随机选择和解释生成。
+- Vanilla JavaScript 管理首页、onboarding、Memory、限制、结果和确认状态；
+- Recommendation Engine 在浏览器本地完成 Memory 修正、筛选、权重计算、随机选择和解释生成；
+- Memory 不可用时直接使用 V0.2.1 商品和权重路径。
 
 ### Authentication
 
 - 应用启动时检查现有 Supabase session；
 - 没有 session 时自动执行 Anonymous Sign In；
-- 匿名 `user.id` 只用于构建当前用户自己的选择记录。
+- 匿名 `user.id` 用于隔离当前用户自己的选择、偏好与反馈。
 
 ### Database
 
-- Supabase PostgreSQL 保存 `public.selections`；
-- migration 位于 `supabase/migrations/create_selections_table.sql`；
-- RLS 仅允许 authenticated 用户插入 `user_id = auth.uid()` 的记录；
-- 当前版本不向前端开放记录的 SELECT、UPDATE 或 DELETE。
+- `public.selections` 保存已确认选择，并允许用户插入及读取本人记录；
+- `public.user_preferences` 每名匿名用户保存一行显式长期偏好；
+- `public.selection_feedback` 预留每次选择的 liked/disliked 反馈；
+- migrations 位于 `supabase/migrations/`；
+- RLS 要求所有 Memory 记录的 `user_id = auth.uid()`；
+- 不向普通前端用户开放其他用户的数据或 DELETE 权限。
 
 ### Deployment
 
-- 前端作为同一份 Vite 静态产物部署到 Vercel 和 Cloudflare Pages；
+- `sipplz.com` 由 Tencent Cloud VPS 上的 Nginx 提供 HTTPS 静态站点；
+- 同一份 Vite 静态产物也可部署到 Vercel 和 Cloudflare Pages 作为镜像；
 - Supabase URL 和前端 publishable key 由对应平台的构建环境注入；
 - 当前不需要 `vercel.json` 或服务端运行时。
 
@@ -103,15 +116,18 @@ flowchart TD
 → 检查 Supabase session
 → 恢复或创建匿名用户
 → user id 保存到内存状态
+→ 通过 memoryService 加载 preferences 与 recent selections
 → 首页保持可用
 ```
 
-认证失败不会让页面白屏。本地推荐仍可使用，云端保存会显示可重试错误提示。
+认证或 Memory 查询失败不会让页面白屏。本地推荐仍可使用，云端保存会显示可重试错误提示。
 
 ### 2. 推荐生成
 
 ```text
-目标 + 限制条件
+商品数据 + 可用 Personal Memory
+→ memoryAdapter 临时调整 baseWeight
+→ 目标 + 限制条件
 → filterProducts()
 → calculatePersonalizedWeight()
 → recent-result diversity multiplier
@@ -121,7 +137,20 @@ flowchart TD
 
 推荐计算完全在浏览器本地完成，不会把用户选择发送给外部推荐 API。
 
-### 3. 选择提交
+### 3. Personal Memory
+
+```text
+user_preferences + recent selections
+→ memoryService
+→ appState.memory
+→ memoryAdapter / “我的口味”页面
+```
+
+Memory 只提供有上限的权重调整，不作为硬过滤。当前 goal 与 restrictions
+始终优先。详细设计见
+[Personal Memory Architecture](docs/personal-memory.md)。
+
+### 4. 选择提交
 
 ```text
 点击“就这个”
@@ -136,7 +165,8 @@ flowchart TD
 
 ## 推荐模型
 
-当前 personal preference profile 是一份静态、可解释的配置，不是机器学习模型，也不会自动修改长期偏好。
+推荐系统由静态 personal preference profile 和用户主动保存的 Personal
+Memory 共同组成，不是机器学习模型，也不会自动修改长期偏好。
 
 ```text
 rawPreferenceBonus
@@ -157,6 +187,8 @@ recommendationFinalWeight
 = preferenceWeight × diversityMultiplier
 ```
 
+- Memory 显式偏好最多增加 `+3`，最近历史最多增加 `+1`；
+- disliked flavors 只降低权重，不会删除商品；
 - 最终权重始终为有限正数，最低为 `1`；
 - 与上一轮相同的商品使用 `0.3` diversity multiplier；
 - 候选商品不少于 3 个时，80% 使用个性化加权随机，20% 均匀探索；
@@ -177,9 +209,14 @@ random-milktea/
 │   │   ├── products.js
 │   │   └── userPreference.js
 │   ├── services/
+│   │   ├── memoryAdapter.js
+│   │   ├── memoryService.js
 │   │   └── selectionService.js
 │   ├── appState.js
 │   ├── diagnostics.js
+│   ├── onboarding.js
+│   ├── pageNavigation.js
+│   ├── personalMemoryPresentation.js
 │   ├── recommendation.js
 │   ├── recommendationPresentation.js
 │   ├── submissionFeedback.js
@@ -187,11 +224,14 @@ random-milktea/
 │   └── style.css
 ├── supabase/
 │   └── migrations/
-│       └── create_selections_table.sql
+│       ├── create_selections_table.sql
+│       └── 20260727_create_personal_memory.sql
 ├── tests/
 ├── docs/
 │   ├── cloudflare-pages-deployment.md
+│   ├── personal-memory.md
 │   ├── release-checklist-v0.2.1.md
+│   ├── release-checklist-v0.3.0.md
 │   ├── release-notes-v0.2.1.md
 │   └── release-notes-v0.2.md
 ├── index.html
@@ -243,24 +283,26 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 
 ```text
 supabase/migrations/create_selections_table.sql
+supabase/migrations/20260727_create_personal_memory.sql
 ```
 
 同时确认：
 
 - Anonymous Sign In 已启用；
-- `public.selections` 已创建；
-- Row Level Security 已启用；
-- insert policy 要求 `user_id = auth.uid()`；
-- 未向普通前端用户开放全表读取权限。
+- 三张表与 updated-at triggers 已创建；
+- 新表和 selections 的本人读取 policy 已启用；
+- preferences、feedback 和 history 只能由所属用户访问；
+- 不向普通前端用户开放其他用户记录或 DELETE 权限。
 
 ## 部署方式
 
-项目使用同一份源码和 `dist` 构建产物支持两个静态托管入口：
+项目使用同一份源码和 `dist` 构建产物支持主生产入口及静态镜像：
 
-- **Vercel**：当前主生产部署；
-- **Cloudflare Pages**：面向可用性验证的镜像部署，不改变 Supabase、推荐引擎或用户流程。
+- **Tencent Cloud VPS + Nginx**：`https://sipplz.com` 当前主生产部署；
+- **Vercel**：保留的静态镜像；
+- **Cloudflare Pages**：面向可用性验证的静态镜像。
 
-两个入口都直接从浏览器访问同一个 Supabase 项目。部署平台不保存选择记录。
+所有入口都直接从浏览器访问同一个 Supabase 项目。部署平台不保存选择记录。
 
 ### Vercel deployment
 
@@ -320,7 +362,12 @@ npm test
 - 个性化权重、feature cap 和奶感惩罚；
 - weighted random、exploration 和 previous-result diversity；
 - 推荐解释与诊断数据；
-- selection payload、错误抛出和重复提交防护。
+- selection payload、错误抛出和重复提交防护；
+- Personal Memory migration、RLS 和 service fallback；
+- onboarding 保存、跳过和草稿保留；
+- Memory 权重上限、dislike 降权与 restrictions 优先级；
+- 用户可见偏好、历史、趋势与页面导航；
+- 移动端安全 UUID fallback。
 
 生产构建验证：
 
@@ -347,8 +394,8 @@ window.__RANDOM_MILKTEA_DIAGNOSTICS__
 
 ## 当前限制
 
-- personal preference profile 是静态配置，不会从历史行为自动学习；
-- 前端暂不提供选择历史、反馈、修改或删除记录；
+- Personal Memory 只使用显式偏好和简单历史计数，不会自动学习或永久修改权重；
+- selection feedback 数据层已预留，但当前没有用户反馈控件；
 - 没有管理员后台和通知流程；
 - 商品价格、库存与配方不是实时数据；
 - 匿名身份依赖浏览器本地 session，清除浏览器数据后可能生成新身份；
@@ -358,7 +405,7 @@ window.__RANDOM_MILKTEA_DIAGNOSTICS__
 ## Future Roadmap
 
 - **V0.2.1 — Release Hardening**：完成仓库卫生、发布清单和最终人工验收；
-- **V0.3 — Selection Operations**：受保护的管理视图、状态更新和基础记录查询；
+- **V0.3.0 — Personal Memory**：匿名口味 onboarding、Memory 数据层、轻量推荐影响、本人历史和可见 Memory 页面；
 - **V0.4 — Feedback Loop**：显式喜欢/不喜欢反馈和可审计的偏好调整；
 - **V0.5 — Data Maintenance**：商品可用性、价格与配方校验流程；
 - **Later**：在隐私和可解释性前提下评估历史推荐质量与更完善的端到端测试。
