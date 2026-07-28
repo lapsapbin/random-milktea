@@ -1,27 +1,36 @@
 # random-milktea
 
-一个移动端优先的个性化饮品与甜品推荐应用。用户只需选择当天的需求和不想要的条件，应用便会从真实商品数据中生成一项可解释、具有多样性的推荐，并将最终确认结果安全地保存到云端。
+一个移动端优先、由 Chihuahua 陪用户选择饮品与甜品的轻量产品。用户可以
+从七个有情绪感的首页入口出发，在小狗的陪伴下获得一项可解释、具有多样性
+的推荐，并将最终确认结果安全地保存到云端。
 
 当前生产版本：**V0.2.1 — Release Hardening**
 
-当前发布候选：**V0.3.0 — Personal Memory**
+当前发布候选：**V0.5.0 — Chihuahua Companion**
 
 [在线体验](https://sipplz.com) ·
 [Personal Memory Architecture](docs/personal-memory.md) ·
-[V0.3.0 Release Checklist](docs/release-checklist-v0.3.0.md) ·
+[V0.5 Summary](docs/v0.5-summary.md) ·
+[V0.5 Release Checklist](docs/v0.5-release-checklist.md) ·
 [Changelog](CHANGELOG.md)
 
 ## 项目简介
 
-`random-milktea` 解决的是一个很小但高频的问题：面对饮品和甜品菜单时，不必反复比较，也能快速获得一个符合当下需求的选择。
+`random-milktea` 解决的是一个很小但高频的问题：面对饮品和甜品菜单时，
+不必反复比较，也能在一个有陪伴感的轻量流程中获得符合当下需求的选择。
 
-项目从一个静态页面流程逐步演进为完整的前端产品基线，包含真实商品数据、可解释的个性化推荐、匿名身份、云端提交和 Personal Memory。用户可以选择保存长期口味、查看最近选择与简单趋势；没有 Memory 时仍完整保留原推荐体验。
+V0.5 将产品从“随机饮品推荐工具”进一步演进为“陪用户选一杯的小伙伴”。
+产品包含真实商品数据、可解释的个性化推荐、匿名身份、云端提交、Personal
+Memory、Feedback Learning，以及完全独立的 Chihuahua Companion
+presentation layer。没有 Memory、Feedback 或 Companion 时，原推荐流程
+仍然可以安全运行。
 
 ## 用户场景
 
 典型使用流程：
 
-1. 用户选择“提神续命”“甜甜安慰”“清爽解渴”或“吃点蛋糕”等当日目标；
+1. 用户从“醒醒脑袋”“给自己一点甜”“清爽一下”“想吃点小幸福”等七个
+   首页入口选择当下感觉；
 2. 用户可排除咖啡因、过甜、冰饮、乳制品或超过预算的商品；
 3. 系统根据商品属性、personal preference profile 和可用的 Personal Memory 生成推荐；
 4. 用户查看推荐理由，也可以再次 Roll；
@@ -44,7 +53,11 @@
 - `public.user_preferences` 长期显式偏好；
 - 最近选择历史与非 AI 趋势总结；
 - 有上限、可解释且不会绕过限制条件的 Memory 权重修正；
+- 喜欢 / 不喜欢反馈及安全 fallback；
 - “我的口味”移动端页面；
+- 独立 Chihuahua Companion 状态机、Controller、Presentation 与 View；
+- 本地 Chihuahua GIF、暖心短句与 reduced-motion 支持；
+- 七个情绪化首页入口；
 - 提交加载状态、重复点击防护、成功反馈和失败重试；
 - Row Level Security 限制用户只能访问自己的记录；
 - 不暴露身份或密钥的轻量生产诊断；
@@ -71,6 +84,7 @@ flowchart TD
     F --> M["Personal Memory UI"]
     F --> R["Recommendation Engine<br/>Memory Adapter + Filter + Weighted Random"]
     R --> F
+    F -. "UI events only" .-> C["Chihuahua Companion<br/>Presentation Layer"]
     F --> A["Supabase Anonymous Auth"]
     A --> S["memoryService / selectionService"]
     S --> D["Supabase PostgreSQL<br/>selections + user_preferences + selection_feedback"]
@@ -83,7 +97,29 @@ flowchart TD
 - Vite 负责本地开发与生产构建；
 - Vanilla JavaScript 管理首页、onboarding、Memory、限制、结果和确认状态；
 - Recommendation Engine 在浏览器本地完成 Memory 修正、筛选、权重计算、随机选择和解释生成；
+- Companion Controller 只接收 UI 生命周期事件并输出 presentation model；
 - Memory 不可用时直接使用 V0.2.1 商品和权重路径。
+
+## Companion Experience
+
+Chihuahua is a presentation layer companion. It reacts to user actions but
+does not influence recommendation logic.
+
+首页、推荐结果和选择确认页面通过独立的 Companion View 展示小狗 GIF、暖心
+短句、轻量动画与 accessibility 文本。Roll 开始、结果生成、确认选择以及
+喜欢 / 不喜欢反馈只会触发 Companion 状态变化，不会改变候选商品、排序、
+权重或 selection payload。
+
+Companion 层由以下模块组成：
+
+- `companionMachine.js`：管理 idle、thinking、result、celebrating 和安全
+  fallback 状态；
+- `companionController.js`：把 UI 生命周期事件映射到状态机事件；
+- `companionPresentation.js`：组合 GIF、消息、动画和 accessibility 文本；
+- `companionView.js`：在现有页面生命周期中安全渲染 presentation model。
+
+Companion 模块出现异常、GIF 缺失或用户启用 reduced motion 时，主要推荐、
+Memory、Feedback 和提交流程仍保持可用。
 
 ### Authentication
 
@@ -199,21 +235,35 @@ recommendationFinalWeight
 ```text
 random-milktea/
 ├── public/
+│   ├── chihuahua/
 │   └── favicon.svg
 ├── src/
 │   ├── auth/
 │   │   └── anonymousAuth.js
+│   ├── companion/
+│   │   ├── companionAssets.js
+│   │   ├── companionController.js
+│   │   ├── companionMachine.js
+│   │   ├── companionMessages.js
+│   │   ├── companionPresentation.js
+│   │   └── companionView.js
 │   ├── config/
 │   │   └── supabaseClient.js
 │   ├── data/
 │   │   ├── products.js
 │   │   └── userPreference.js
 │   ├── services/
+│   │   ├── feedbackAdapter.js
+│   │   ├── feedbackHistoryAdapter.js
+│   │   ├── feedbackService.js
 │   │   ├── memoryAdapter.js
 │   │   ├── memoryService.js
+│   │   ├── recommendationPipeline.js
 │   │   └── selectionService.js
 │   ├── appState.js
+│   ├── design-tokens.css
 │   ├── diagnostics.js
+│   ├── homeSelectionAdapter.js
 │   ├── onboarding.js
 │   ├── pageNavigation.js
 │   ├── personalMemoryPresentation.js
@@ -230,10 +280,8 @@ random-milktea/
 ├── docs/
 │   ├── cloudflare-pages-deployment.md
 │   ├── personal-memory.md
-│   ├── release-checklist-v0.2.1.md
-│   ├── release-checklist-v0.3.0.md
-│   ├── release-notes-v0.2.1.md
-│   └── release-notes-v0.2.md
+│   ├── v0.5-release-checklist.md
+│   └── v0.5-summary.md
 ├── index.html
 ├── .env.example
 ├── CHANGELOG.md
@@ -366,7 +414,10 @@ npm test
 - Personal Memory migration、RLS 和 service fallback；
 - onboarding 保存、跳过和草稿保留；
 - Memory 权重上限、dislike 降权与 restrictions 优先级；
+- Feedback Learning adjustment、历史 enrichment 与失败 fallback；
 - 用户可见偏好、历史、趋势与页面导航；
+- Companion 状态、消息、Controller、View、GIF fallback 与 reduced motion；
+- 七个首页入口、selection mode mapping 与最终文案；
 - 移动端安全 UUID fallback。
 
 生产构建验证：
@@ -395,19 +446,19 @@ window.__RANDOM_MILKTEA_DIAGNOSTICS__
 ## 当前限制
 
 - Personal Memory 只使用显式偏好和简单历史计数，不会自动学习或永久修改权重；
-- selection feedback 数据层已预留，但当前没有用户反馈控件；
 - 没有管理员后台和通知流程；
 - 商品价格、库存与配方不是实时数据；
 - 匿名身份依赖浏览器本地 session，清除浏览器数据后可能生成新身份；
 - 当前只提交一项主杯选择，不会自动处理门店凑单或下单；
+- Companion 只提供展示与情绪反馈，不理解对话，也不决定推荐结果；
 - 自动化测试以逻辑与服务层为主，尚未建立完整的端到端测试流水线。
 
 ## Future Roadmap
 
 - **V0.2.1 — Release Hardening**：完成仓库卫生、发布清单和最终人工验收；
 - **V0.3.0 — Personal Memory**：匿名口味 onboarding、Memory 数据层、轻量推荐影响、本人历史和可见 Memory 页面；
-- **V0.4 — Feedback Loop**：显式喜欢/不喜欢反馈和可审计的偏好调整；
-- **V0.5 — Data Maintenance**：商品可用性、价格与配方校验流程；
-- **Later**：在隐私和可解释性前提下评估历史推荐质量与更完善的端到端测试。
+- **V0.4 — Feedback Learning**：显式喜欢/不喜欢反馈和可审计的偏好调整；
+- **V0.5 — Chihuahua Companion**：独立 Companion layer、GIF、人格消息和陪伴型首页体验；
+- **Later**：商品维护、真实设备验证，以及更完善的端到端测试。
 
 路线图仅描述方向，不代表当前版本已经实现。

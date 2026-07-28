@@ -17,17 +17,52 @@ test("home greeting speaks as a companion and keeps one h1", async () => {
   assert.equal((homeSection.match(/<\/h1>/g) ?? []).length, 1);
 });
 
-test("brand and dog favorites entries use polished companion copy", async () => {
+test("all seven entries use the final emoji and companion copy", async () => {
   const html = await readFile(htmlPath, "utf8");
 
-  assert.match(
-    html,
-    /data-selection-mode="brand"[\s\S]*?<strong>就想喝这家<\/strong>[\s\S]*?<small>指定一家店，剩下交给我<\/small>/,
-  );
-  assert.match(
-    html,
-    /data-selection-mode="developer-favorites"[\s\S]*?<strong>小狗私藏<\/strong>[\s\S]*?<small>偷偷分享我的喜欢<\/small>/,
-  );
+  const entries = [
+    ["goal-energy", "☕️", "醒醒脑袋", "补充一点能量"],
+    [
+      "goal-comfort",
+      "🥤",
+      "给自己一点甜",
+      "偷偷奖励一下今天努力的自己",
+    ],
+    [
+      "goal-refreshing",
+      "🌿",
+      "清爽一下",
+      "换杯清爽的，轻松一下吧",
+    ],
+    [
+      "goal-cake",
+      "🍰",
+      "想吃点小幸福",
+      "今天也值得被甜一下",
+    ],
+    ["hot", "🔥", "暖暖一杯", "给你递上一杯暖暖的"],
+    ["brand", "🏷", "就想喝这家", "指定一家店，剩下交给我"],
+    [
+      "developer-favorites",
+      "🐶",
+      "小狗私藏",
+      "我偷偷挑了一杯，觉得你会喜欢",
+    ],
+  ];
+  const entryMarkup =
+    html.match(/<button\b[^>]*data-home-entry[^>]*>[\s\S]*?<\/button>/g) ??
+    [];
+
+  for (const [mode, emoji, title, subtitle] of entries) {
+    const entry =
+      entryMarkup.find((markup) =>
+        markup.includes(`data-selection-mode="${mode}"`),
+      ) ?? "";
+
+    assert.match(entry, new RegExp(emoji));
+    assert.match(entry, new RegExp(`<strong>${title}</strong>`));
+    assert.match(entry, new RegExp(`<small>${subtitle}</small>`));
+  }
 });
 
 test("copy polish preserves all seven selection mode hooks", async () => {

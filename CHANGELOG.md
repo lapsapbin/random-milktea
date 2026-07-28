@@ -7,6 +7,25 @@
 
 暂无待发布变更。
 
+## [0.5.0] - 2026-07-28
+
+### Added
+
+- Chihuahua companion layer；
+- Companion state machine；
+- Companion GIF presentation；
+- Companion personality messages；
+- Home experience redesign；
+- Emotional selection entry copy。
+
+### Compatibility
+
+- Companion 仅响应 UI 生命周期事件，不参与推荐计算；
+- 保留既有 recommendation pipeline、Personal Memory、Feedback Learning 和
+  selection submission 行为；
+- Companion 消息、GIF 或 View 失败时安全降级，不阻断主要用户流程；
+- 保持 Vanilla JavaScript 与 Vite 架构，不引入 React 或 Vue。
+
 ## [0.3.0] - 2026-07-27
 
 ### Added
