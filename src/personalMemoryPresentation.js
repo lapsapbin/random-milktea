@@ -26,6 +26,22 @@ const temperatureLabels = {
   any: "无所谓",
 };
 
+const flavorLabels = {
+  peach: "桃子",
+  lemon: "柠檬",
+  orange: "橙子",
+  grape: "葡萄",
+  mango: "芒果",
+  guava: "芭乐",
+  watermelon: "西瓜",
+  plum: "话梅",
+  rose: "玫瑰",
+  coconut: "椰子",
+  "passion-fruit": "百香果",
+  pomegranate: "石榴",
+  wampee: "黄皮",
+};
+
 function formatList(values, labels) {
   const normalized = Array.isArray(values) ? values : [];
   if (normalized.length === 0) return "未设置";
@@ -45,6 +61,55 @@ function getMostFrequent(counts) {
 function increment(counts, key) {
   if (!key) return;
   counts.set(key, (counts.get(key) ?? 0) + 1);
+}
+
+function getSortedCounts(counts) {
+  return [...counts.entries()].sort((left, right) => {
+    if (right[1] !== left[1]) return right[1] - left[1];
+    return left[0].localeCompare(right[0]);
+  });
+}
+
+function getOrderText(selection) {
+  return (
+    selection.order_details?.default_order ??
+    selection.order_details?.defaultOrder ??
+    ""
+  );
+}
+
+function getTemperatureSignal(selection, product) {
+  const orderText = getOrderText(selection);
+
+  if (/热|温/.test(orderText)) return "hot";
+  if (/冰/.test(orderText)) return "ice";
+  if (
+    product?.temperatures?.includes("iced") &&
+    !product?.temperatures?.includes("hot")
+  ) {
+    return "ice";
+  }
+  if (
+    product?.temperatures?.includes("hot") &&
+    !product?.temperatures?.includes("iced")
+  ) {
+    return "hot";
+  }
+
+  return null;
+}
+
+function getSweetnessSignal(selection, product) {
+  const orderText = getOrderText(selection);
+
+  if (/无糖|不另外加糖|微糖|三分糖|少糖/.test(orderText)) {
+    return "low";
+  }
+  if (/正常糖|标准糖|全糖/.test(orderText)) return "normal";
+  if (product?.sweetnessLevel <= 2) return "low";
+  if (Number.isFinite(product?.sweetnessLevel)) return "normal";
+
+  return null;
 }
 
 export function formatSelectionDate(value) {
@@ -126,7 +191,7 @@ export function buildRecentSelectionItems(
 
 export function summarizeMemoryTrends(recentSelections, products) {
   const selections = Array.isArray(recentSelections)
-    ? recentSelections
+    ? recentSelections.slice(0, 10)
     : [];
   if (selections.length === 0) return [];
 
@@ -134,49 +199,140 @@ export function summarizeMemoryTrends(recentSelections, products) {
     products.map((product) => [product.id, product]),
   );
   const categoryCounts = new Map();
-  let refreshingCount = 0;
-  let lowSugarCount = 0;
+  const flavorCounts = new Map();
+  const temperatureCounts = new Map();
+  const sweetnessCounts = new Map();
 
   for (const selection of selections) {
     const product = productsById.get(selection.product_id);
     increment(categoryCounts, product?.category);
 
-    const isRefreshing =
-      selection.selected_goal === "refreshing" ||
-      product?.goals?.includes("refreshing") ||
-      product?.tags?.includes("refreshing");
-    if (isRefreshing) refreshingCount += 1;
-
-    const orderText =
-      selection.order_details?.default_order ??
-      selection.order_details?.defaultOrder ??
-      "";
-    if (/少糖|三分糖|微糖|不另外加糖/.test(orderText)) {
-      lowSugarCount += 1;
+    for (const flavor of product?.flavors ?? []) {
+      increment(flavorCounts, flavor);
     }
+
+    increment(
+      temperatureCounts,
+      getTemperatureSignal(selection, product),
+    );
+    increment(
+      sweetnessCounts,
+      getSweetnessSignal(selection, product),
+    );
   }
 
   const trends = [];
-  const topCategory = getMostFrequent(categoryCounts);
+  const sortedCategories = getSortedCounts(categoryCounts);
+  const topCategory = sortedCategories[0] ?? null;
+  const secondCategoryCount = sortedCategories[1]?.[1] ?? 0;
+  const topFlavor = getMostFrequent(flavorCounts);
+  const topTemperature = getMostFrequent(temperatureCounts);
+  const topSweetness = getMostFrequent(sweetnessCounts);
 
-  if (topCategory?.[1] >= 2) {
+  if (
+    topCategory?.[1] >= 2 &&
+    topCategory[1] > secondCategoryCount
+  ) {
     trends.push(
-      `最近更常选择${categoryLabels[topCategory[0]] ?? topCategory[0]}`,
+      `最近更常选择${categoryLabels[topCategory[0]] ?? topCategory[0]}（${topCategory[1]} 次）`,
     );
   }
-  if (refreshingCount >= 2) {
-    trends.push("最近偏好清爽口味");
+
+  if (topFlavor?.[1] >= 2) {
+    trends.push(
+      `${flavorLabels[topFlavor[0]] ?? topFlavor[0]}是最近出现最多的风味（${topFlavor[1]} 次）`,
+    );
   }
-  if (lowSugarCount >= 2) {
-    trends.push("最近多次选择少糖饮品");
+
+  if (topTemperature?.[1] >= 2) {
+    trends.push(
+      `最近更常选择${temperatureLabels[topTemperature[0]] ?? topTemperature[0]}饮（${topTemperature[1]} 次）`,
+    );
+  }
+
+  if (topSweetness?.[1] >= 2) {
+    trends.push(
+      `最近更常选择${sweetnessLabels[topSweetness[0]] ?? topSweetness[0]}（${topSweetness[1]} 次）`,
+    );
   }
 
   return trends;
 }
 
+export function summarizeFeedbackPatterns(feedbackHistory) {
+  const likedCategoryCounts = new Map();
+  const likedFlavorCounts = new Map();
+  const dislikedCategoryCounts = new Map();
+  const dislikedFlavorCounts = new Map();
+
+  for (const feedback of Array.isArray(feedbackHistory)
+    ? feedbackHistory
+    : []) {
+    const isLiked = feedback?.sentiment === "liked";
+    const isDisliked = feedback?.sentiment === "disliked";
+    if (!isLiked && !isDisliked) continue;
+
+    const categoryCounts = isLiked
+      ? likedCategoryCounts
+      : dislikedCategoryCounts;
+    const flavorCounts = isLiked
+      ? likedFlavorCounts
+      : dislikedFlavorCounts;
+    increment(categoryCounts, feedback.category);
+    for (const flavor of feedback.flavors ?? []) {
+      increment(flavorCounts, flavor);
+    }
+  }
+
+  const likedCategories = getSortedCounts(likedCategoryCounts);
+  const likedFlavors = getSortedCounts(likedFlavorCounts);
+  const dislikedCategories = getSortedCounts(dislikedCategoryCounts);
+  const dislikedFlavors = getSortedCounts(dislikedFlavorCounts);
+
+  return {
+    likedCategories: likedCategories.map(([value]) => value),
+    likedFlavors: likedFlavors.map(([value]) => value),
+    dislikedCategories: dislikedCategories.map(([value]) => value),
+    dislikedFlavors: dislikedFlavors.map(([value]) => value),
+    counts: {
+      likedCategories,
+      likedFlavors,
+      dislikedCategories,
+      dislikedFlavors,
+    },
+  };
+}
+
+function buildFeedbackPatternItems(patterns, sentiment) {
+  const categoryEntries =
+    sentiment === "liked"
+      ? patterns.counts.likedCategories
+      : patterns.counts.dislikedCategories;
+  const flavorEntries =
+    sentiment === "liked"
+      ? patterns.counts.likedFlavors
+      : patterns.counts.dislikedFlavors;
+
+  return [
+    ...categoryEntries.slice(0, 2).map(([value, count]) => ({
+      key: `category:${value}`,
+      icon: sentiment === "liked" ? "🧋" : "↘️",
+      label: categoryLabels[value] ?? value,
+      count,
+    })),
+    ...flavorEntries.slice(0, 2).map(([value, count]) => ({
+      key: `flavor:${value}`,
+      icon: sentiment === "liked" ? "🍋" : "↘️",
+      label: `${flavorLabels[value] ?? value}风味`,
+      count,
+    })),
+  ];
+}
+
 export function buildPersonalMemoryViewModel({
   preferences,
   recentSelections,
+  feedbackHistory = [],
   products,
 }) {
   const preferenceItems = buildPreferenceItems(preferences);
@@ -185,10 +341,39 @@ export function buildPersonalMemoryViewModel({
     products,
   );
   const trends = summarizeMemoryTrends(recentSelections, products);
+  const feedbackPatterns =
+    summarizeFeedbackPatterns(feedbackHistory);
+  const likedPatterns = buildFeedbackPatternItems(
+    feedbackPatterns,
+    "liked",
+  );
+  const dislikedPatterns = buildFeedbackPatternItems(
+    feedbackPatterns,
+    "disliked",
+  );
+  const selectionCount = Math.min(
+    Array.isArray(recentSelections) ? recentSelections.length : 0,
+    10,
+  );
+  const feedbackCount = Array.isArray(feedbackHistory)
+    ? feedbackHistory.length
+    : 0;
+  const behaviorSummary =
+    selectionCount > 0
+      ? `基于最近 ${selectionCount} 次选择${feedbackCount > 0 ? `和 ${feedbackCount} 次反馈` : ""}`
+      : "";
 
   return {
+    preferences: preferenceItems,
+    likedPatterns,
+    dislikedPatterns,
+    recentTrends: trends,
+    history: historyItems,
+    behaviorSummary,
     hasPreferences: preferenceItems.length > 0,
     preferenceItems,
+    hasFeedbackPatterns:
+      likedPatterns.length > 0 || dislikedPatterns.length > 0,
     hasHistory: historyItems.length > 0,
     historyItems,
     hasTrends: trends.length > 0,

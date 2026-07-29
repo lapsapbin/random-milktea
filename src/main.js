@@ -1,5 +1,9 @@
 import "./style.css";
-import { appState, resetAppState } from "./appState.js";
+import {
+  appState,
+  initialRestrictions,
+  resetAppState,
+} from "./appState.js";
 import { initializeAnonymousSession } from "./auth/anonymousAuth.js";
 import { products } from "./data/products.js";
 import { userPreference } from "./data/userPreference.js";
@@ -25,9 +29,29 @@ import {
   getRecentSelections,
   upsertUserPreferences,
 } from "./services/memoryService.js";
-import { adjustProductsWithMemory } from "./services/memoryAdapter.js";
+import {
+  getUserFeedbackHistory,
+  submitFeedback,
+} from "./services/feedbackService.js";
+import {
+  enrichFeedbackHistory,
+  loadEnrichedFeedbackHistory,
+} from "./services/feedbackHistoryAdapter.js";
+import { adjustProductsForRecommendation } from "./services/recommendationPipeline.js";
 import { buildPersonalMemoryViewModel } from "./personalMemoryPresentation.js";
 import { returnToHome } from "./pageNavigation.js";
+import {
+  COMPANION_LIFECYCLE_EVENTS,
+  createCompanionController,
+} from "./companion/companionController.js";
+import { createCompanionView } from "./companion/companionView.js";
+import {
+  HOME_SELECTION_MODES,
+  getAvailableBrands,
+  getHomeSelectionState,
+  scopeProductsForHomeSelection,
+} from "./homeSelectionAdapter.js";
+import { initializeFirstVisitSurprise } from "./surprise/firstVisitSurprise.js";
 
 const pages = [...document.querySelectorAll("[data-page]")];
 const restrictionInputs = [...document.querySelectorAll(".restriction-list input")];
@@ -38,6 +62,10 @@ const rollStatus = document.querySelector("#roll-status");
 const emptyResult = document.querySelector("#empty-result");
 const resultActions = document.querySelector("#result-actions");
 const submissionFeedback = document.querySelector("#submission-feedback");
+const feedbackButtons = [
+  ...document.querySelectorAll("[data-sentiment]"),
+];
+const feedbackStatus = document.querySelector("#feedback-status");
 const memoryPrompt = document.querySelector("#memory-prompt");
 const memoryHomeStatus = document.querySelector("#memory-home-status");
 const onboardingForm = document.querySelector("#onboarding-form");
@@ -54,6 +82,22 @@ const memoryPreferenceList = document.querySelector(
 const memoryPreferencesEmpty = document.querySelector(
   "#memory-preferences-empty",
 );
+const memoryPatterns = document.querySelector("#memory-patterns");
+const memoryLikedPatterns = document.querySelector(
+  "#memory-liked-patterns",
+);
+const memoryDislikedPatterns = document.querySelector(
+  "#memory-disliked-patterns",
+);
+const memoryPatternsEmpty = document.querySelector(
+  "#memory-patterns-empty",
+);
+const memoryBehaviorOverview = document.querySelector(
+  "#memory-behavior-overview",
+);
+const memoryBehaviorSummary = document.querySelector(
+  "#memory-behavior-summary",
+);
 const memoryTrendList = document.querySelector("#memory-trend-list");
 const memoryTrendsEmpty = document.querySelector("#memory-trends-empty");
 const memoryHistoryList = document.querySelector("#memory-history-list");
@@ -61,6 +105,7 @@ const memoryHistoryEmpty = document.querySelector(
   "#memory-history-empty",
 );
 const memorySetupButton = document.querySelector("#memory-setup-button");
+const brandOptions = document.querySelector("#brand-options");
 const resultFields = {
   emoji: document.querySelector("#result-emoji"),
   price: document.querySelector("#result-price"),
@@ -80,6 +125,26 @@ const onboardingController = createOnboardingController({
   upsertUserPreferences,
 });
 const onboardingDraft = createOnboardingDraftTracker();
+const companionView = createCompanionView();
+const companionController = createCompanionController({
+  onPresentation: companionView.render,
+});
+
+function notifyCompanion(event) {
+  try {
+    companionController.dispatch(event);
+  } catch {
+    // Companion is optional; core UI flows must continue without it.
+  }
+}
+
+function resetCompanion() {
+  try {
+    companionController.reset();
+  } catch {
+    // Companion reset is optional; navigation must continue without it.
+  }
+}
 
 function createTextElement(tagName, text, className = "") {
   const element = document.createElement(tagName);
@@ -101,6 +166,7 @@ function renderPersonalMemory() {
   const viewModel = buildPersonalMemoryViewModel({
     preferences: appState.memory.preferences,
     recentSelections: appState.memory.recentSelections,
+    feedbackHistory: appState.memory.feedbackHistory,
     products,
   });
 
@@ -122,8 +188,41 @@ function renderPersonalMemory() {
     ? "更新我的口味"
     : "设置我的口味";
 
+  function renderPatternItems(container, patterns) {
+    const items = patterns.map((pattern) => {
+        const item = document.createElement("li");
+        item.append(
+          createTextElement("span", pattern.icon),
+          createTextElement("span", pattern.label),
+          createTextElement("strong", `×${pattern.count}`),
+        );
+        return item;
+      });
+
+    if (items.length === 0) {
+      const emptyItem = createTextElement(
+        "li",
+        "暂时没有",
+        "memory-pattern-list__empty",
+      );
+      items.push(emptyItem);
+    }
+
+    container.replaceChildren(...items);
+  }
+
+  renderPatternItems(memoryLikedPatterns, viewModel.likedPatterns);
+  renderPatternItems(
+    memoryDislikedPatterns,
+    viewModel.dislikedPatterns,
+  );
+  memoryPatterns.hidden = !viewModel.hasFeedbackPatterns;
+  memoryPatternsEmpty.hidden = viewModel.hasFeedbackPatterns;
+
+  memoryBehaviorSummary.textContent = viewModel.behaviorSummary;
+  memoryBehaviorOverview.hidden = !viewModel.behaviorSummary;
   memoryTrendList.replaceChildren(
-    ...viewModel.trends.map((trend) =>
+    ...viewModel.recentTrends.map((trend) =>
       createTextElement("li", trend),
     ),
   );
@@ -158,10 +257,12 @@ async function refreshPersonalMemory() {
   }
 
   renderMemoryViewFeedback("loading", "正在更新记忆…");
-  const [preferencesResult, historyResult] = await Promise.allSettled([
-    getUserPreferences(appState.auth.userId),
-    getRecentSelections(appState.auth.userId, 10),
-  ]);
+  const [preferencesResult, historyResult, feedbackResult] =
+    await Promise.allSettled([
+      getUserPreferences(appState.auth.userId),
+      getRecentSelections(appState.auth.userId, 10),
+      getUserFeedbackHistory(appState.auth.userId),
+    ]);
   const errors = [];
 
   if (preferencesResult.status === "fulfilled") {
@@ -174,6 +275,20 @@ async function refreshPersonalMemory() {
     appState.memory.recentSelections = historyResult.value;
   } else {
     errors.push(historyResult.reason);
+  }
+
+  if (feedbackResult.status === "fulfilled") {
+    appState.memory.feedbackHistory = enrichFeedbackHistory(
+      feedbackResult.value,
+      appState.memory.recentSelections,
+      products,
+    );
+  } else {
+    appState.memory.feedbackHistory = [];
+    console.error(
+      "Feedback memory refresh failed; showing V0.3 memory only.",
+      feedbackResult.reason,
+    );
   }
 
   renderPersonalMemory();
@@ -286,6 +401,23 @@ function renderSubmissionState(status, message = "") {
   refreshDiagnostics();
 }
 
+function renderFeedbackState(status, sentiment = null, message = "") {
+  const isSubmitting = status === "submitting";
+  const isError = status === "error";
+
+  feedbackButtons.forEach((button) => {
+    button.disabled = isSubmitting;
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.sentiment === sentiment),
+    );
+  });
+
+  feedbackStatus.hidden = !message;
+  feedbackStatus.textContent = message;
+  feedbackStatus.classList.toggle("feedback-status--error", isError);
+}
+
 function showPage(pageName) {
   appState.currentPage = pageName;
 
@@ -295,6 +427,7 @@ function showPage(pageName) {
 
   window.scrollTo({ top: 0, behavior: "auto" });
   document.querySelector(`[data-page="${pageName}"] h1`)?.focus({ preventScroll: true });
+  if (pageName === "home") resetCompanion();
 }
 
 function syncRestrictions() {
@@ -362,13 +495,50 @@ function renderConfirmation(product) {
   confirmationFields.order.textContent = product.defaultOrder;
 }
 
+function applyHomeSelectionState(selectionState) {
+  appState.selectionMode = selectionState.selectionMode;
+  appState.selectedGoal = selectionState.selectedGoal;
+  appState.selectedBrand = selectionState.selectedBrand;
+}
+
+function startDirectHomeSelection(selectionState) {
+  applyHomeSelectionState(selectionState);
+  appState.selectedRestrictions = { ...initialRestrictions };
+  restrictionInputs.forEach((input) => {
+    input.checked = false;
+  });
+  notifyCompanion(COMPANION_LIFECYCLE_EVENTS.ROLL_STARTED);
+  prepareResult("surprise");
+}
+
+function renderBrandOptions() {
+  brandOptions.replaceChildren(
+    ...getAvailableBrands(products).map((brand) => {
+      const button = document.createElement("button");
+      button.className = "brand-option";
+      button.type = "button";
+      button.dataset.brand = brand;
+      button.textContent = brand;
+      return button;
+    }),
+  );
+}
+
 function prepareResult(mode = "filtered", isReroll = false) {
-  const memoryAdjustedProducts = adjustProductsWithMemory(
-    appState.memory,
+  const adjustedProducts = adjustProductsForRecommendation({
     products,
+    memory: appState.memory,
+    feedbackHistory: appState.memory.feedbackHistory,
+  });
+  const selectionScopedProducts = scopeProductsForHomeSelection(
+    adjustedProducts,
+    {
+      selectionMode: appState.selectionMode,
+      selectedBrand: appState.selectedBrand,
+    },
   );
   const candidates = filterProducts(
-    memoryAdjustedProducts,
+    selectionScopedProducts,
     appState.selectedGoal,
     appState.selectedRestrictions,
   );
@@ -385,14 +555,53 @@ function prepareResult(mode = "filtered", isReroll = false) {
   appState.rollCount = isReroll ? appState.rollCount + 1 : 0;
   renderResult(result);
   showPage("result");
+  notifyCompanion(COMPANION_LIFECYCLE_EVENTS.RESULT_READY);
 }
 
 document.querySelectorAll("[data-goal]").forEach((button) => {
   button.addEventListener("click", () => {
-    appState.selectedGoal = button.dataset.goal;
-    showPage("restrictions");
+    const selectionState = getHomeSelectionState(
+      button.dataset.selectionMode,
+    );
+    applyHomeSelectionState(selectionState);
+    showPage(selectionState.nextPage);
   });
 });
+
+document
+  .querySelectorAll("[data-selection-mode]:not([data-goal])")
+  .forEach((button) => {
+    button.addEventListener("click", () => {
+      const selectionState = getHomeSelectionState(
+        button.dataset.selectionMode,
+      );
+
+      if (selectionState.nextPage === "brand") {
+        applyHomeSelectionState(selectionState);
+        showPage("brand");
+        return;
+      }
+
+      startDirectHomeSelection(selectionState);
+    });
+  });
+
+brandOptions.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-brand]");
+  if (!button) return;
+
+  startDirectHomeSelection(
+    getHomeSelectionState(HOME_SELECTION_MODES.BRAND, {
+      selectedBrand: button.dataset.brand,
+    }),
+  );
+});
+
+document
+  .querySelector("#brand-back-button")
+  .addEventListener("click", () => {
+    showPage("home");
+  });
 
 document
   .querySelector("#open-onboarding-button")
@@ -470,17 +679,24 @@ restrictionInputs.forEach((input) => {
 });
 
 document.querySelector("#surprise-button").addEventListener("click", () => {
-  appState.selectedGoal = null;
+  applyHomeSelectionState(
+    getHomeSelectionState(HOME_SELECTION_MODES.SURPRISE),
+  );
+  notifyCompanion(COMPANION_LIFECYCLE_EVENTS.ROLL_STARTED);
   prepareResult("surprise");
 });
 
+renderBrandOptions();
+
 document.querySelector("#recommend-button").addEventListener("click", () => {
   syncRestrictions();
+  notifyCompanion(COMPANION_LIFECYCLE_EVENTS.ROLL_STARTED);
   prepareResult("filtered");
 });
 
 document.querySelector("#skip-button").addEventListener("click", () => {
   syncRestrictions();
+  notifyCompanion(COMPANION_LIFECYCLE_EVENTS.ROLL_STARTED);
   prepareResult("surprise");
 });
 
@@ -491,6 +707,7 @@ document.querySelector("#restrictions-back-button").addEventListener("click", ()
 rerollButton.addEventListener("click", () => {
   if (rerollButton.disabled) return;
 
+  notifyCompanion(COMPANION_LIFECYCLE_EVENTS.ROLL_STARTED);
   rerollButton.disabled = true;
   resultCard.hidden = true;
   rollStatus.hidden = false;
@@ -511,6 +728,67 @@ document.querySelector("#empty-modify-button").addEventListener("click", () => {
 
 document.querySelector("#cancel-button").addEventListener("click", resetInterface);
 document.querySelector("#restart-button").addEventListener("click", resetInterface);
+
+feedbackButtons.forEach((button) => {
+  button.addEventListener("click", async () => {
+    if (appState.feedback.status === "submitting") return;
+
+    const selectionId = appState.submission.selectionId;
+    const sentiment = button.dataset.sentiment;
+    appState.feedback.status = "submitting";
+    appState.feedback.error = null;
+    renderFeedbackState("submitting", sentiment, "正在保存反馈…");
+
+    try {
+      const feedback = await submitFeedback(selectionId, sentiment);
+      const currentProduct = products.find(
+        (product) => product.id === appState.currentResultId,
+      );
+      const [enrichedFeedback] = enrichFeedbackHistory(
+        [feedback],
+        [
+          {
+            id: selectionId,
+            product_id: currentProduct?.id,
+          },
+        ],
+        products,
+      );
+
+      if (enrichedFeedback) {
+        appState.memory.feedbackHistory = [
+          enrichedFeedback,
+          ...appState.memory.feedbackHistory.filter(
+            (item) => item.selectionId !== selectionId,
+          ),
+        ];
+      }
+
+      appState.feedback.status = "success";
+      appState.feedback.sentiment = feedback.sentiment;
+      notifyCompanion(
+        feedback.sentiment === "liked"
+          ? COMPANION_LIFECYCLE_EVENTS.FEEDBACK_LIKED
+          : COMPANION_LIFECYCLE_EVENTS.FEEDBACK_DISLIKED,
+      );
+      renderFeedbackState(
+        "success",
+        feedback.sentiment,
+        "记下啦，谢谢你的反馈。",
+      );
+    } catch (error) {
+      appState.feedback.status = "error";
+      appState.feedback.error = error;
+      notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_ERROR);
+      renderFeedbackState(
+        "error",
+        appState.feedback.sentiment,
+        "这次反馈没有保存成功，请稍后再试。",
+      );
+      console.error("Feedback submission failed:", error);
+    }
+  });
+});
 
 confirmButton.addEventListener("click", async () => {
   if (appState.submission.status === "submitting") return;
@@ -538,12 +816,22 @@ confirmButton.addEventListener("click", async () => {
     const selection = await submitSelection(payload);
     appState.submission.status = "success";
     appState.submission.selectionId = selection.id;
+    appState.feedback = {
+      status: "idle",
+      error: null,
+      sentiment: null,
+    };
     renderSubmissionState("success");
+    renderFeedbackState("idle");
     renderConfirmation(currentProduct);
     showPage("confirmation");
+    notifyCompanion(
+      COMPANION_LIFECYCLE_EVENTS.SELECTION_CONFIRMED,
+    );
   } catch (error) {
     appState.submission.status = "error";
     appState.submission.error = error;
+    notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_ERROR);
     console.error("Selection submission failed:", error);
     renderSubmissionState(
       "error",
@@ -553,6 +841,7 @@ confirmButton.addEventListener("click", async () => {
 });
 
 async function initializeApp() {
+  initializeFirstVisitSurprise();
   refreshDiagnostics();
 
   try {
@@ -591,11 +880,26 @@ async function initializeApp() {
       );
     }
 
+    appState.memory.feedbackHistory =
+      await loadEnrichedFeedbackHistory({
+        userId: user.id,
+        getUserFeedbackHistory,
+        selections: appState.memory.recentSelections,
+        products,
+        onError(error) {
+          console.error(
+            "Feedback history load failed; continuing without feedback.",
+            error,
+          );
+        },
+      });
+
     if (appState.currentPage === "memory") {
       renderPersonalMemory();
     }
   } catch (error) {
     appState.auth.error = error;
+    notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_ERROR);
     console.error("云端连接失败，暂时使用本地模式。", error);
   } finally {
     appState.auth.initialized = true;
@@ -604,6 +908,8 @@ async function initializeApp() {
     if (appState.currentPage === "home") {
       showPage("home");
     }
+
+    notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_READY);
   }
 }
 
