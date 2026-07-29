@@ -66,7 +66,7 @@ const importedProductExpectations = new Map([
 ]);
 
 test("Phase 4.2 imports the six approved products with unique normalized ids", () => {
-  assert.equal(products.length, 130);
+  assert.equal(products.length, 124);
 
   for (const [id, expectation] of importedProductExpectations) {
     const matches = products.filter((product) => product.id === id);
@@ -166,6 +166,30 @@ test("catalog validation rejects duplicate ids and unsupported enum values", () 
   assert.ok(result.errors.some((error) => error.includes("duplicate id")));
   assert.ok(
     result.errors.some((error) => error.includes("unsupported category")),
+  );
+});
+
+test("catalog validation retires cake while keeping dessert drinks valid", () => {
+  const source = products.find(
+    (product) => product.category === "dessert-drink",
+  );
+  const validDessertDrink = {
+    ...source,
+    id: "future-dessert-drink",
+    name: "未来甜品饮",
+  };
+  const retiredCake = {
+    ...source,
+    id: "retired-cake",
+    name: "退役实体蛋糕",
+    category: "cake",
+  };
+
+  assert.equal(validateProductCatalog([validDessertDrink]).valid, true);
+  assert.ok(
+    validateProductCatalog([retiredCake]).errors.some((error) =>
+      error.includes('unsupported category "cake"'),
+    ),
   );
 });
 

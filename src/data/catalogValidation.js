@@ -4,7 +4,6 @@ const ALLOWED_CATEGORIES = new Set([
   "fruit-tea",
   "pure-tea",
   "dessert-drink",
-  "cake",
 ]);
 
 const ALLOWED_GOALS = new Set([

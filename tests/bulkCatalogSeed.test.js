@@ -27,11 +27,11 @@ const expectedFavoriteIds = [
   "chagee-gui-fu-lan-xiang",
 ];
 
-test("bulk seed produces 130 valid records with normalized identities", () => {
+test("cleaned bulk seed produces 124 valid records with normalized identities", () => {
   const validation = validateProductCatalog(products);
 
-  assert.equal(products.length, 130);
-  assert.equal(products.filter((product) => product.available).length, 122);
+  assert.equal(products.length, 124);
+  assert.equal(products.filter((product) => product.available).length, 119);
   assert.equal(validation.valid, true, validation.errors.join("\n"));
   assert.deepEqual(validation.errors, []);
 });
@@ -40,11 +40,9 @@ test("Starbucks transcription resolves to 61 screenshot products", () => {
   const starbucksProducts = products.filter(
     (product) => product.brand === "星巴克",
   );
-  const screenshotProducts = starbucksProducts.filter(
-    (product) => product.id !== "starbucks-blueberry-cheesecake",
-  );
+  const screenshotProducts = starbucksProducts;
 
-  assert.equal(starbucksProducts.length, 62);
+  assert.equal(starbucksProducts.length, 61);
   assert.equal(screenshotProducts.length, 61);
   assert.equal(
     screenshotProducts.filter(
@@ -73,9 +71,7 @@ test("new Starbucks metadata stays unknown and temperature is name-backed", () =
   const newStarbucksProducts = products.filter(
     (product) =>
       product.brand === "星巴克" &&
-      !["starbucks-flat-white", "starbucks-blueberry-cheesecake"].includes(
-        product.id,
-      ),
+      product.id !== "starbucks-flat-white",
   );
   const explicitIcedName = /冰|冷萃|冰震|星冰乐/;
 
@@ -137,12 +133,12 @@ test("puppy favorite adapter has no mode-level weight override", async () => {
 
 test("all six visible home entries resolve safely after checkpoint", () => {
   const expectedCounts = new Map([
-    [HOME_SELECTION_MODES.GOAL_ENERGY, 66],
-    [HOME_SELECTION_MODES.GOAL_COMFORT, 70],
-    [HOME_SELECTION_MODES.GOAL_REFRESHING, 51],
+    [HOME_SELECTION_MODES.GOAL_ENERGY, 65],
+    [HOME_SELECTION_MODES.GOAL_COMFORT, 68],
+    [HOME_SELECTION_MODES.GOAL_REFRESHING, 49],
     [HOME_SELECTION_MODES.HOT, 14],
     [HOME_SELECTION_MODES.DEVELOPER_FAVORITES, 11],
-    [HOME_SELECTION_MODES.SURPRISE, 122],
+    [HOME_SELECTION_MODES.SURPRISE, 119],
   ]);
 
   for (const [mode, expectedCount] of expectedCounts) {
@@ -198,7 +194,7 @@ test("all available dessert drinks remain reachable through comfort", () => {
     filterProducts(products, "comfort", {}).map((product) => product.id),
   );
 
-  assert.equal(availableDessertDrinks.length, 29);
+  assert.equal(availableDessertDrinks.length, 28);
   assert.ok(
     availableDessertDrinks.every((product) =>
       comfortCandidates.has(product.id),
@@ -206,32 +202,24 @@ test("all available dessert drinks remain reachable through comfort", () => {
   );
 });
 
-test("all three cake records are disabled from surprise and brand pools", () => {
+test("retired cake products no longer exist in catalog or runtime pools", () => {
   const cakes = products.filter((product) => product.category === "cake");
   const surpriseIds = new Set(
     filterProducts(products, null, {}).map((product) => product.id),
   );
+  const retiredCakeIds = [
+    "basque-cheesecake",
+    "starbucks-blueberry-cheesecake",
+    "nayuki-original-mille-crepe",
+  ];
 
-  assert.equal(cakes.length, 3);
-  for (const cake of cakes) {
-    const brandState = getHomeSelectionState(HOME_SELECTION_MODES.BRAND, {
-      selectedBrand: cake.brand,
-    });
-    const brandIds = new Set(
-      filterProducts(
-        scopeProductsForHomeSelection(products, brandState),
-        null,
-        {},
-      ).map((product) => product.id),
+  assert.equal(cakes.length, 0);
+  for (const productId of retiredCakeIds) {
+    assert.ok(
+      !products.some((product) => product.id === productId),
+      productId,
     );
-
-    assert.equal(cake.available, false, cake.id);
-    assert.match(
-      cake.validationNotes,
-      /Disabled after dessert entry removal; pending catalog cleanup\./,
-    );
-    assert.ok(!surpriseIds.has(cake.id), `${cake.id}: surprise`);
-    assert.ok(!brandIds.has(cake.id), `${cake.id}: brand`);
+    assert.ok(!surpriseIds.has(productId), `${productId}: surprise`);
   }
 });
 

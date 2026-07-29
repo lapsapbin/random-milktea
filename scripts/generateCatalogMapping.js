@@ -53,10 +53,7 @@ function formatArray(value) {
 
 function getSource(product) {
   if (phase42Ids.has(product.id)) return "Phase 4.2 screenshot import";
-  if (
-    product.brand === "星巴克" &&
-    product.id !== "starbucks-blueberry-cheesecake"
-  ) {
+  if (product.brand === "星巴克") {
     return product.id === "starbucks-flat-white"
       ? "既有 catalog / Phase 4.3 Starbucks update"
       : "Phase 4.3 Starbucks bulk seed";
@@ -72,9 +69,7 @@ function getSource(product) {
 
 function getPools(product) {
   if (!product.available) {
-    return product.category === "cake"
-      ? "无普通入口（disabled cake；pending catalog cleanup）"
-      : "无普通入口（pending validation）";
+    return "无普通入口（pending validation）";
   }
 
   const pools = [];
@@ -107,11 +102,9 @@ const sortedProducts = [...products].sort(
     left.name.localeCompare(right.name, "zh-CN"),
 );
 const availableCount = products.filter((product) => product.available).length;
-const disabledCakeCount = products.filter(
-  (product) => !product.available && product.category === "cake",
-).length;
-const pendingCount = products.filter(
-  (product) => !product.available && product.category !== "cake",
+const pendingCount = products.filter((product) => !product.available).length;
+const cakeCount = products.filter(
+  (product) => product.category === "cake",
 ).length;
 const noOrdinaryEntryCount = products.filter(
   (product) => !product.available,
@@ -125,16 +118,16 @@ const brandCounts = Map.groupBy(products, (product) => product.brand);
 const lines = [
   "# V0.5.1 Catalog Product Mapping",
   "",
-  "该文件由 `scripts/generateCatalogMapping.js` 从当前 `products` export 生成。首页池使用 Phase 4.3B 最终六入口规则；不可用商品不会进入 brand 或 surprise。",
+  "该文件由 `scripts/generateCatalogMapping.js` 从当前 `products` export 生成。首页池使用 Phase 4.3C 最终六入口规则；不可用商品不会进入 brand 或 surprise。",
   "",
   "## 汇总",
   "",
   `- 商品总数：**${products.length}**`,
   `- Available：**${availableCount}**`,
   `- Pending validation：**${pendingCount}**`,
-  `- Disabled cake：**${disabledCakeCount}**`,
+  `- Cake category：**${cakeCount}**`,
   `- 小狗私藏：**${DEVELOPER_FAVORITE_IDS.length}**`,
-  `- 无普通入口：**${noOrdinaryEntryCount}**（全部为 pending 或 disabled）`,
+  `- 无普通入口：**${noOrdinaryEntryCount}**（全部为 pending validation）`,
   `- Normalized 重复：**${normalizedDuplicateCount}**`,
   "",
   "### Category 数量",
@@ -170,6 +163,12 @@ const lines = [
         } |`,
     ),
   "",
+  "### Future import brand compatibility",
+  "",
+  "- `茉莉奶白`、`爷爷不泡茶`、`爆蔗`、`淡马茶坊` 已通过现有非空品牌字符串 schema 的兼容测试。",
+  "- 当前没有 brand allowlist 或独立 brand registry；品牌选择器从 available 商品动态生成。",
+  "- 四个品牌尚无商品，因此不会出现在当前品牌统计或“就想喝这家”选择器中；未来首个 available 商品导入后会自动出现。",
+  "",
   "## 全商品逐项映射",
   "",
   "| Product ID | Brand | Name | Price | Category | Goals | 从当前规则推导出的首页池 | Temperatures | Flavors | Tags | Available | BaseWeight | 小狗私藏 | Validation notes | 数据来源 / 录入阶段 |",
@@ -197,7 +196,7 @@ const lines = [
   "",
   "- `dessert` goal 继续作为内部 metadata 保留，但当前没有独立首页入口。",
   "- Available `dessert-drink` 均包含 `comfort`，因此可以进入“给自己一点甜”。",
-  "- `category: cake` 的 3 个记录被保留但禁用，不进入任何当前候选池。",
+  "- 实体 cake 商品已经物理退役，当前 catalog 不再接受 `category: cake`；历史兼容代码和历史记录不受影响。",
   "- `goal-cake` 只作为旧状态兼容输入存在，会回退到 `goal-comfort`；当前 UI 不会生成它。",
   "- Brand 池和 surprise 均以 `available` 为前提。",
 ];
