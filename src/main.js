@@ -51,6 +51,7 @@ import {
   getHomeSelectionState,
   scopeProductsForHomeSelection,
 } from "./homeSelectionAdapter.js";
+import { initializeFirstVisitSurprise } from "./surprise/firstVisitSurprise.js";
 
 const pages = [...document.querySelectorAll("[data-page]")];
 const restrictionInputs = [...document.querySelectorAll(".restriction-list input")];
@@ -840,6 +841,7 @@ confirmButton.addEventListener("click", async () => {
 });
 
 async function initializeApp() {
+  initializeFirstVisitSurprise();
   refreshDiagnostics();
 
   try {

@@ -2,37 +2,46 @@ export const HOME_SELECTION_MODES = Object.freeze({
   GOAL_ENERGY: "goal-energy",
   GOAL_COMFORT: "goal-comfort",
   GOAL_REFRESHING: "goal-refreshing",
-  GOAL_CAKE: "goal-cake",
   HOT: "hot",
   BRAND: "brand",
   DEVELOPER_FAVORITES: "developer-favorites",
   SURPRISE: "surprise",
 });
 
+export const LEGACY_GOAL_CAKE_SELECTION_MODE = "goal-cake";
+
 const goalBySelectionMode = Object.freeze({
   [HOME_SELECTION_MODES.GOAL_ENERGY]: "energy",
   [HOME_SELECTION_MODES.GOAL_COMFORT]: "comfort",
   [HOME_SELECTION_MODES.GOAL_REFRESHING]: "refreshing",
-  [HOME_SELECTION_MODES.GOAL_CAKE]: "cake",
 });
 
 export const DEVELOPER_FAVORITE_IDS = Object.freeze([
+  "luckin-orange-c-americano",
+  "heytea-white-guava-refreshing-tea",
+  "heytea-grape-cheese",
+  "heytea-light-cheese-grape",
+  "heytea-mango-pomelo",
+  "heytea-coconut-mango",
+  "heytea-pulpy-mango",
+  "heytea-full-grapefruit",
+  "heytea-triple-matcha",
   "chagee-boya-juexian",
-  "nayuki-jasmine-milk-tea",
-  "luckin-velvet-latte",
-  "coco-taro-milk",
-  "basque-cheesecake",
-  "linlee-white-peach-oolong-lemon-tea",
+  "chagee-gui-fu-lan-xiang",
 ]);
 
 const developerFavoriteIds = new Set(DEVELOPER_FAVORITE_IDS);
 
 export function getHomeSelectionState(selectionMode, context = {}) {
-  const selectedGoal = goalBySelectionMode[selectionMode] ?? null;
+  const compatibleSelectionMode =
+    selectionMode === LEGACY_GOAL_CAKE_SELECTION_MODE
+      ? HOME_SELECTION_MODES.GOAL_COMFORT
+      : selectionMode;
+  const selectedGoal = goalBySelectionMode[compatibleSelectionMode] ?? null;
 
   if (selectedGoal) {
     return {
-      selectionMode,
+      selectionMode: compatibleSelectionMode,
       selectedGoal,
       selectedBrand: null,
       nextPage: "restrictions",

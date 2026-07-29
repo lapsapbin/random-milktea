@@ -17,7 +17,7 @@ test("home greeting speaks as a companion and keeps one h1", async () => {
   assert.equal((homeSection.match(/<\/h1>/g) ?? []).length, 1);
 });
 
-test("all seven entries use the final emoji and companion copy", async () => {
+test("all six entries use the final emoji and companion copy", async () => {
   const html = await readFile(htmlPath, "utf8");
 
   const entries = [
@@ -34,19 +34,13 @@ test("all seven entries use the final emoji and companion copy", async () => {
       "清爽一下",
       "换杯清爽的，轻松一下吧",
     ],
-    [
-      "goal-cake",
-      "🍰",
-      "想吃点小幸福",
-      "今天也值得被甜一下",
-    ],
     ["hot", "🔥", "暖暖一杯", "给你递上一杯暖暖的"],
     ["brand", "🏷", "就想喝这家", "指定一家店，剩下交给我"],
     [
       "developer-favorites",
       "🐶",
       "小狗私藏",
-      "我偷偷挑了一杯，觉得你会喜欢",
+      "我偷偷觉得，你会喜欢这一杯",
     ],
   ];
   const entryMarkup =
@@ -63,22 +57,29 @@ test("all seven entries use the final emoji and companion copy", async () => {
     assert.match(entry, new RegExp(`<strong>${title}</strong>`));
     assert.match(entry, new RegExp(`<small>${subtitle}</small>`));
   }
+
+  const puppyFavorite =
+    entryMarkup.find((markup) =>
+      markup.includes('data-selection-mode="developer-favorites"'),
+    ) ?? "";
+  assert.match(puppyFavorite, /data-puppy-favorite/);
+  assert.match(puppyFavorite, /小狗悄悄话/);
 });
 
-test("copy polish preserves all seven selection mode hooks", async () => {
+test("copy polish preserves all six selection mode hooks", async () => {
   const html = await readFile(htmlPath, "utf8");
   const modes = [
     "goal-energy",
     "goal-comfort",
     "goal-refreshing",
-    "goal-cake",
     "hot",
     "brand",
     "developer-favorites",
   ];
 
-  assert.equal((html.match(/data-home-entry/g) ?? []).length, 7);
+  assert.equal((html.match(/data-home-entry/g) ?? []).length, 6);
   for (const mode of modes) {
     assert.match(html, new RegExp(`data-selection-mode="${mode}"`));
   }
+  assert.doesNotMatch(html, /goal-cake|想吃点小幸福/);
 });

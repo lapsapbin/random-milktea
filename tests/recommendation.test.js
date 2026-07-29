@@ -439,9 +439,10 @@ test("product data satisfies the Stage 3B schema and quality rules", () => {
     ids.add(product.id);
     assert.equal(typeof product.price, "number", `${product.id}: price`);
     assert.ok(
-      Number.isInteger(product.dairyLevel) &&
+      (Number.isInteger(product.dairyLevel) &&
         product.dairyLevel >= 0 &&
-        product.dairyLevel <= 5,
+        product.dairyLevel <= 5) ||
+        product.dairyLevel === null,
       `${product.id}: dairyLevel`,
     );
     assert.ok(Array.isArray(product.flavors), `${product.id}: flavors`);
@@ -529,8 +530,8 @@ test("all user-provided real brand products are present", () => {
     ],
     喜茶: [
       "清爽芭乐提（白芭乐）",
-      "多肉葡萄",
-      "芒芒甘露",
+      "多肉葡萄（首创）",
+      "芒芒甘露（首创）",
       "椰椰芒芒",
       "鸭喜香轻柠茶（超大杯）",
       "绿妍轻柠茶（超大杯）",

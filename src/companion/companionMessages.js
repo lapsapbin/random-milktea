@@ -22,34 +22,64 @@ export const COMPANION_MESSAGES = Object.freeze({
     "让我闻闻，今天哪一杯最合心情。",
   ]),
   [COMPANION_STATES.RESULT_READY]: Object.freeze([
-    "我觉得这个很适合今天！",
-    "选好啦，看看我的决定～",
-    "今天就它吧！",
-    "找到啦，看看是不是你想要的。",
+    "找到啦，我偷偷觉得这杯很适合今天。",
+    "选好啦，我陪你一起看看这杯。",
+    "就是它啦，今天的小开心先放在这里。",
+    "耳朵告诉我，这杯值得你看一眼。",
   ]),
   [COMPANION_STATES.CELEBRATING]: Object.freeze([
-    "耶！决定啦！",
-    "这个看起来不错诶！",
-    "今天的快乐饮品出现了！",
-    "好耶，陪你一起期待这一杯。",
+    "选定啦，我陪你一起期待这一杯。",
+    "好耶，今天的小开心已经在路上啦。",
+    "就这样决定吧，辛苦的今天也甜一点。",
+    "挑好啦，接下来一起等它来。",
   ]),
   [COMPANION_STATES.LIKED]: Object.freeze([
-    "嘿嘿，被认可啦！",
-    "这个方向不错，下次还可以继续找。",
-    "看来这个口味很懂你。",
-    "嘿嘿，这杯看来很合你口味～",
+    "你喜欢就好，我也跟着开心。",
+    "嘿嘿，挑对啦，这点小开心陪你收好。",
+    "这杯合心意的话，今天就多一点甜。",
+    "喜欢就好，下次还陪你慢慢挑。",
   ]),
   [COMPANION_STATES.SUPPORTIVE]: Object.freeze([
-    "没关系，下次换个方向试试。",
-    "奶茶这种东西就是要慢慢探索嘛。",
-    "我记住啦，下次避开这个方向。",
-    "没关系啦🥺 下次让我换个方向试试。",
+    "不合口味也没关系，我们换一杯看看。",
+    "这一杯先放下，我陪你再挑一个。",
+    "慢慢来，下一杯也许刚刚好。",
+    "换个方向吧，我还在这里陪你。",
   ]),
   [COMPANION_STATES.GENTLE_ERROR]: Object.freeze([
     "刚刚卡了一下，再试一次吧。",
     "没关系，我们重新来～",
     "我还在，重新选一次就好。",
     "好像打了个小喷嚏，没事，你继续就好。",
+  ]),
+});
+
+export const COMPANION_TIME_PERIODS = Object.freeze({
+  MORNING: "morning",
+  AFTERNOON: "afternoon",
+  EVENING: "evening",
+  LATE_NIGHT: "lateNight",
+});
+
+export const COMPANION_TIME_MESSAGES = Object.freeze({
+  [COMPANION_TIME_PERIODS.MORNING]: Object.freeze([
+    "早呀，慢慢醒，我陪你挑一杯。",
+    "新的一天辛苦啦，先选一杯喜欢的。",
+    "不着急，早上的第一杯慢慢挑。",
+  ]),
+  [COMPANION_TIME_PERIODS.AFTERNOON]: Object.freeze([
+    "下午辛苦啦，我陪你挑一杯。",
+    "忙到现在啦，先给自己一点小休息。",
+    "慢慢挑，下午也该有一点甜。",
+  ]),
+  [COMPANION_TIME_PERIODS.EVENING]: Object.freeze([
+    "今天辛苦啦，晚一点也陪你慢慢挑。",
+    "忙完了吗？挑一杯喜欢的歇一歇。",
+    "晚上好，今天也给自己一点小奖励。",
+  ]),
+  [COMPANION_TIME_PERIODS.LATE_NIGHT]: Object.freeze([
+    "这么晚还没休息呀，我陪你慢慢挑。",
+    "夜深啦，不着急，选一杯让自己舒服的。",
+    "辛苦到这么晚，先陪你安静待一会儿。",
   ]),
 });
 
@@ -64,11 +94,55 @@ export const COMPANION_MESSAGE_ANIMATIONS = Object.freeze({
   [COMPANION_STATES.GENTLE_ERROR]: "soft-pulse",
 });
 
-export function getCompanionMessage(state, messageIndex = 0) {
+export function getCompanionTimePeriod(value = new Date()) {
+  let hour;
+
+  if (Number.isInteger(value)) {
+    hour = value;
+  } else {
+    try {
+      hour = value?.getHours();
+    } catch {
+      return null;
+    }
+  }
+
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+    return null;
+  }
+  if (hour >= 5 && hour < 12) {
+    return COMPANION_TIME_PERIODS.MORNING;
+  }
+  if (hour >= 12 && hour < 18) {
+    return COMPANION_TIME_PERIODS.AFTERNOON;
+  }
+  if (hour >= 18 && hour < 23) {
+    return COMPANION_TIME_PERIODS.EVENING;
+  }
+  return COMPANION_TIME_PERIODS.LATE_NIGHT;
+}
+
+function getMessagesForState(state, options = {}) {
+  if (
+    state === COMPANION_STATES.IDLE &&
+    COMPANION_TIME_MESSAGES[options.timePeriod]
+  ) {
+    return COMPANION_TIME_MESSAGES[options.timePeriod];
+  }
+
+  return (
+    COMPANION_MESSAGES[state] ??
+    COMPANION_MESSAGES[COMPANION_STATES.GENTLE_ERROR]
+  );
+}
+
+export function getCompanionMessage(
+  state,
+  messageIndex = 0,
+  options = {},
+) {
   const safeState = normalizeCompanionState(state);
-  const messages =
-    COMPANION_MESSAGES[safeState] ??
-    COMPANION_MESSAGES[COMPANION_STATES.GENTLE_ERROR];
+  const messages = getMessagesForState(safeState, options);
   const safeIndex =
     Number.isInteger(messageIndex) && messageIndex >= 0
       ? messageIndex % messages.length
@@ -77,9 +151,17 @@ export function getCompanionMessage(state, messageIndex = 0) {
   return messages[safeIndex];
 }
 
-export function getCompanionMessageDetails(state, messageIndex = 0) {
+export function getCompanionMessageDetails(
+  state,
+  messageIndex = 0,
+  options = {},
+) {
   const safeState = normalizeCompanionState(state);
-  const message = getCompanionMessage(safeState, messageIndex);
+  const message = getCompanionMessage(
+    safeState,
+    messageIndex,
+    options,
+  );
 
   return Object.freeze({
     message,
@@ -93,14 +175,29 @@ export function getCompanionMessageDetails(state, messageIndex = 0) {
 export function createCompanionMessageSelector(options = {}) {
   const random =
     typeof options.random === "function" ? options.random : Math.random;
-  const previousIndices = new Map();
+  const now =
+    typeof options.now === "function" ? options.now : () => new Date();
+  const previousMessages = new Map();
   const fallbackCursors = new Map();
 
   return function selectCompanionMessage(state) {
     const safeState = normalizeCompanionState(state);
-    const messages =
-      COMPANION_MESSAGES[safeState] ??
-      COMPANION_MESSAGES[COMPANION_STATES.GENTLE_ERROR];
+    let timePeriod = null;
+
+    if (safeState === COMPANION_STATES.IDLE) {
+      try {
+        timePeriod = getCompanionTimePeriod(now());
+      } catch {
+        timePeriod = null;
+      }
+    }
+
+    const messageOptions = { timePeriod };
+    const messages = getMessagesForState(
+      safeState,
+      messageOptions,
+    );
+    const cursorKey = `${safeState}:${timePeriod ?? "default"}`;
     let nextIndex;
 
     try {
@@ -117,22 +214,26 @@ export function createCompanionMessageSelector(options = {}) {
     }
 
     if (!Number.isInteger(nextIndex)) {
-      nextIndex = fallbackCursors.get(safeState) ?? 0;
+      nextIndex = fallbackCursors.get(cursorKey) ?? 0;
       fallbackCursors.set(
-        safeState,
+        cursorKey,
         (nextIndex + 1) % messages.length,
       );
     }
 
     if (
       messages.length > 1 &&
-      previousIndices.get(safeState) === nextIndex
+      previousMessages.get(safeState) === messages[nextIndex]
     ) {
       nextIndex = (nextIndex + 1) % messages.length;
     }
 
-    previousIndices.set(safeState, nextIndex);
-    return getCompanionMessageDetails(safeState, nextIndex);
+    previousMessages.set(safeState, messages[nextIndex]);
+    return getCompanionMessageDetails(
+      safeState,
+      nextIndex,
+      messageOptions,
+    );
   };
 }
 

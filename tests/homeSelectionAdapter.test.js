@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   DEVELOPER_FAVORITE_IDS,
   HOME_SELECTION_MODES,
+  LEGACY_GOAL_CAKE_SELECTION_MODE,
   getAvailableBrands,
   getHomeSelectionState,
   scopeProductsForHomeSelection,
@@ -31,12 +32,11 @@ const sampleProducts = [
   },
 ];
 
-test("original four goal modes preserve their exact goal behavior", () => {
+test("the three visible goal modes preserve their exact goal behavior", () => {
   const expectedGoals = {
     [HOME_SELECTION_MODES.GOAL_ENERGY]: "energy",
     [HOME_SELECTION_MODES.GOAL_COMFORT]: "comfort",
     [HOME_SELECTION_MODES.GOAL_REFRESHING]: "refreshing",
-    [HOME_SELECTION_MODES.GOAL_CAKE]: "cake",
   };
 
   for (const [selectionMode, goal] of Object.entries(expectedGoals)) {
@@ -89,6 +89,17 @@ test("developer favorites are an adapter scope, not a scoring change", () => {
     scoped.map((product) => product.id),
     [DEVELOPER_FAVORITE_IDS[0]],
   );
+  assert.equal(scoped[0], sampleProducts[0]);
+});
+
+test("legacy goal-cake state falls back to the visible comfort mode", () => {
+  const state = getHomeSelectionState(
+    LEGACY_GOAL_CAKE_SELECTION_MODE,
+  );
+
+  assert.equal(state.selectionMode, HOME_SELECTION_MODES.GOAL_COMFORT);
+  assert.equal(state.selectedGoal, "comfort");
+  assert.equal(state.nextPage, "restrictions");
 });
 
 test("available brands are unique, sorted, and exclude unavailable-only brands", () => {
@@ -98,7 +109,7 @@ test("available brands are unique, sorted, and exclude unavailable-only brands",
   ]);
 });
 
-test("home renders seven emotional entries and keeps four goal hooks", async () => {
+test("home renders six emotional entries and keeps three goal hooks", async () => {
   const html = await readFile(
     new URL("../index.html", import.meta.url),
     "utf8",
@@ -106,20 +117,20 @@ test("home renders seven emotional entries and keeps four goal hooks", async () 
   const entryCount = (html.match(/data-home-entry/g) ?? []).length;
   const goalCount = (html.match(/data-goal="/g) ?? []).length;
 
-  assert.equal(entryCount, 7);
-  assert.equal(goalCount, 4);
+  assert.equal(entryCount, 6);
+  assert.equal(goalCount, 3);
 
   for (const copy of [
     "醒醒脑袋",
     "给自己一点甜",
     "清爽一下",
-    "想吃点小幸福",
     "暖暖一杯",
     "就想喝这家",
     "小狗私藏",
   ]) {
     assert.match(html, new RegExp(copy));
   }
+  assert.doesNotMatch(html, /goal-cake|想吃点小幸福/);
 });
 
 test("home adapter stays independent from recommendation implementation", async () => {

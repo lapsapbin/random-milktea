@@ -10,6 +10,7 @@ import {
 } from "../src/companion/companionMachine.js";
 import {
   COMPANION_MESSAGES,
+  COMPANION_TIME_MESSAGES,
   getCompanionMessage,
 } from "../src/companion/companionMessages.js";
 import { getCompanionPresentation } from "../src/companion/companionPresentation.js";
@@ -102,11 +103,14 @@ test("display states map to available local GIF assets", async () => {
 });
 
 test("companion copy stays warm and free of product internals", () => {
-  const allMessages = Object.values(COMPANION_MESSAGES).flat().join("\n");
+  const allMessages = [
+    ...Object.values(COMPANION_MESSAGES).flat(),
+    ...Object.values(COMPANION_TIME_MESSAGES).flat(),
+  ].join("\n");
 
   assert.doesNotMatch(
     allMessages,
-    /AI|模型|算法|pipeline|recommendation|反馈记录|数据/,
+    /AI|用户|推荐|数据|反馈|系统|模型|算法|pipeline|recommendation/,
   );
 });
 
