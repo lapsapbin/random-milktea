@@ -3,6 +3,7 @@ import {
   applyCatalogSemanticInference,
   getCatalogSemanticInference,
 } from "./catalogSemanticInference.js";
+import { v051FourStoreProducts } from "./v051FourStoreProducts.js";
 
 const existingProducts = [
   {
@@ -2264,6 +2265,7 @@ const normalizedCatalogProducts = [
   ...realProducts,
   ...starbucksBulkProducts,
   ...curatedBulkProducts,
+  ...v051FourStoreProducts,
 ]
   .map((product) => ({
     ...product,

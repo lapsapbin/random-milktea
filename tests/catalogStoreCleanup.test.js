@@ -35,13 +35,13 @@ const futureBrands = [
   "淡马茶坊",
 ];
 
-test("Phase 4.3C catalog totals match the physical cleanup", () => {
+test("Phase 4.3C cleanup remains intact after the four-store import", () => {
   const validation = validateProductCatalog(products);
 
-  assert.equal(products.length, 124);
+  assert.equal(products.length, 215);
   assert.equal(
     products.filter((product) => product.available).length,
-    119,
+    210,
   );
   assert.equal(
     products.filter((product) => !product.available).length,
@@ -100,7 +100,7 @@ test("Starbucks screenshot drinks and puppy favorites survive cleanup", () => {
   assert.ok(favoriteProducts.every((product) => product.available));
 });
 
-test("future canonical brand names pass schema without exposing empty brands", () => {
+test("registered canonical brands stay schema-valid and expose populated pools", () => {
   const existingBrands = getAvailableBrands(products);
   const template = products.find(
     (product) =>
@@ -108,7 +108,7 @@ test("future canonical brand names pass schema without exposing empty brands", (
   );
 
   for (const [index, brand] of futureBrands.entries()) {
-    assert.ok(!existingBrands.includes(brand), `${brand}: empty brand`);
+    assert.ok(existingBrands.includes(brand), `${brand}: populated brand`);
 
     const futureProduct = {
       ...template,
@@ -140,9 +140,12 @@ test("future canonical brand names pass schema without exposing empty brands", (
       validation.errors.join("\n"),
     );
     assert.ok(brandsWithFutureProduct.includes(brand), brand);
-    assert.deepEqual(
-      brandCandidates.map((product) => product.id),
-      [futureProduct.id],
+    assert.ok(
+      brandCandidates.some((product) => product.id === futureProduct.id),
+      brand,
+    );
+    assert.ok(
+      brandCandidates.every((product) => product.brand === brand),
       brand,
     );
   }

@@ -338,12 +338,12 @@ test("restriction filters treat unknown as unsafe only when selected", () => {
   ]);
 });
 
-test("Phase 4.4A preserves catalog size while applying conservative semantics", () => {
-  assert.equal(products.length, 124);
-  assert.equal(products.filter((product) => product.available).length, 119);
+test("Phase 4.4B retains conservative semantics after catalog expansion", () => {
+  assert.equal(products.length, 215);
+  assert.equal(products.filter((product) => product.available).length, 210);
   assert.equal(
     products.filter((product) => product.hasCaffeine === true).length,
-    99,
+    127,
   );
   assert.equal(
     products.filter((product) => product.hasCaffeine === false).length,
@@ -351,11 +351,11 @@ test("Phase 4.4A preserves catalog size while applying conservative semantics", 
   );
   assert.equal(
     products.filter((product) => product.hasCaffeine === null).length,
-    13,
+    76,
   );
   assert.equal(
     products.filter((product) => product.hasDairy === true).length,
-    24,
+    42,
   );
   assert.equal(
     products.filter((product) => product.hasDairy === false).length,
@@ -363,11 +363,11 @@ test("Phase 4.4A preserves catalog size while applying conservative semantics", 
   );
   assert.equal(
     products.filter((product) => product.hasDairy === null).length,
-    65,
+    138,
   );
   assert.equal(
     products.filter((product) => product.goals.includes("comfort")).length,
-    79,
+    120,
   );
   assert.equal(
     filterProducts(products, null, { noCaffeine: true }).length,

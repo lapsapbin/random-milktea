@@ -47,6 +47,8 @@ const CAFFEINATED_FLAVORS = new Set([
 const CAFFEINATED_TAGS = new Set(["tea-forward"]);
 
 const DAIRY_NAME_KEYWORDS = [
+  "咸酪乳",
+  "双皮奶",
   "稀奶油",
   "牛奶",
   "鲜奶",
@@ -59,6 +61,7 @@ const DAIRY_NAME_KEYWORDS = [
   "奶盖",
   "奶霜",
   "乳酪",
+  "生酪",
 ];
 
 const CONFIRMED_NO_DAIRY_CLAIMS = [

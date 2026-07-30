@@ -27,11 +27,11 @@ const expectedFavoriteIds = [
   "chagee-gui-fu-lan-xiang",
 ];
 
-test("cleaned bulk seed produces 124 valid records with normalized identities", () => {
+test("expanded catalog produces 215 valid records with normalized identities", () => {
   const validation = validateProductCatalog(products);
 
-  assert.equal(products.length, 124);
-  assert.equal(products.filter((product) => product.available).length, 119);
+  assert.equal(products.length, 215);
+  assert.equal(products.filter((product) => product.available).length, 210);
   assert.equal(validation.valid, true, validation.errors.join("\n"));
   assert.deepEqual(validation.errors, []);
 });
@@ -139,12 +139,12 @@ test("puppy favorite adapter has no mode-level weight override", async () => {
 
 test("all six visible home entries resolve safely after checkpoint", () => {
   const expectedCounts = new Map([
-    [HOME_SELECTION_MODES.GOAL_ENERGY, 65],
-    [HOME_SELECTION_MODES.GOAL_COMFORT, 75],
-    [HOME_SELECTION_MODES.GOAL_REFRESHING, 49],
+    [HOME_SELECTION_MODES.GOAL_ENERGY, 93],
+    [HOME_SELECTION_MODES.GOAL_COMFORT, 116],
+    [HOME_SELECTION_MODES.GOAL_REFRESHING, 106],
     [HOME_SELECTION_MODES.HOT, 14],
     [HOME_SELECTION_MODES.DEVELOPER_FAVORITES, 11],
-    [HOME_SELECTION_MODES.SURPRISE, 119],
+    [HOME_SELECTION_MODES.SURPRISE, 210],
   ]);
 
   for (const [mode, expectedCount] of expectedCounts) {
@@ -200,7 +200,7 @@ test("all available dessert drinks remain reachable through comfort", () => {
     filterProducts(products, "comfort", {}).map((product) => product.id),
   );
 
-  assert.equal(availableDessertDrinks.length, 28);
+  assert.equal(availableDessertDrinks.length, 53);
   assert.ok(
     availableDessertDrinks.every((product) =>
       comfortCandidates.has(product.id),

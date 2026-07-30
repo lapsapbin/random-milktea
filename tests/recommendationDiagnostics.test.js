@@ -29,7 +29,7 @@ test("diagnostics use the real catalog and cover every current selection mode", 
   );
 
   assert.equal(audit.catalog.productCount, products.length);
-  assert.equal(audit.catalog.productCount, 124);
+  assert.equal(audit.catalog.productCount, 215);
   assert.deepEqual(
     [...coveredSelectionModes].sort(),
     Object.values(HOME_SELECTION_MODES).sort(),
@@ -197,10 +197,10 @@ test("diagnostic stages reuse and agree with the production pipeline", () => {
 });
 
 test("diagnostics confirm unknown sweetness no longer receives memory weight", () => {
-  assert.equal(audit.unknownMetadataAudit.sweetnessNullCount, 70);
+  assert.equal(audit.unknownMetadataAudit.sweetnessNullCount, 161);
   assert.equal(
     audit.unknownMetadataAudit.availableSweetnessNullCount,
-    65,
+    156,
   );
   assert.equal(
     audit.unknownMetadataAudit.lowSweetnessMemoryBoostedUnknownCount,

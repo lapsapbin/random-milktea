@@ -109,8 +109,8 @@ test("candidate safety copy changes without changing pool behavior", () => {
 });
 
 test("Phase B keeps catalog, preference, and surprise copy boundaries", () => {
-  assert.equal(products.length, 124);
-  assert.equal(products.filter((product) => product.available).length, 119);
+  assert.equal(products.length, 215);
+  assert.equal(products.filter((product) => product.available).length, 210);
   assert.equal(
     products.filter((product) => !product.available).length,
     5,

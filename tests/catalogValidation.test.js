@@ -66,7 +66,7 @@ const importedProductExpectations = new Map([
 ]);
 
 test("Phase 4.2 imports the six approved products with unique normalized ids", () => {
-  assert.equal(products.length, 124);
+  assert.equal(products.length, 215);
 
   for (const [id, expectation] of importedProductExpectations) {
     const matches = products.filter((product) => product.id === id);
