@@ -12,7 +12,12 @@ test("home greeting speaks as a companion and keeps one h1", async () => {
     )?.[0] ?? "";
 
   assert.match(homeSection, /今天辛苦啦 🐶<br\s*\/>/);
-  assert.match(homeSection, /让我猜猜你现在想喝什么。/);
+  assert.match(homeSection, /让我猜猜你现在想喝什么/);
+  assert.doesNotMatch(homeSection, /让我猜猜你现在想喝什么。/);
+  assert.doesNotMatch(
+    homeSection,
+    /不用想得太认真，跟着现在的心情走就好/,
+  );
   assert.equal((homeSection.match(/<h1\b/g) ?? []).length, 1);
   assert.equal((homeSection.match(/<\/h1>/g) ?? []).length, 1);
 });
@@ -26,7 +31,7 @@ test("all six entries use the final emoji and companion copy", async () => {
       "goal-comfort",
       "🥤",
       "给自己一点甜",
-      "偷偷奖励一下今天努力的自己",
+      "给今天努力的你一点奖励",
     ],
     [
       "goal-refreshing",
@@ -40,7 +45,7 @@ test("all six entries use the final emoji and companion copy", async () => {
       "developer-favorites",
       "🐶",
       "小狗私藏",
-      "我偷偷觉得，你会喜欢这一杯",
+      "这杯我很喜欢，也想让你试试看",
     ],
   ];
   const entryMarkup =
@@ -64,6 +69,7 @@ test("all six entries use the final emoji and companion copy", async () => {
     ) ?? "";
   assert.match(puppyFavorite, /data-puppy-favorite/);
   assert.match(puppyFavorite, /小狗悄悄话/);
+  assert.doesNotMatch(html, /偷偷/);
 });
 
 test("copy polish preserves all six selection mode hooks", async () => {

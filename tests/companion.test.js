@@ -110,7 +110,7 @@ test("companion copy stays warm and free of product internals", () => {
 
   assert.doesNotMatch(
     allMessages,
-    /AI|用户|推荐|数据|反馈|系统|模型|算法|pipeline|recommendation/,
+    /AI|用户|推荐|数据|反馈|系统|模型|算法|pipeline|recommendation|为您|最优选择|精准匹配|完全懂你|保证你喜欢|偷偷/,
   );
 });
 

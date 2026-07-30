@@ -122,13 +122,11 @@ const resultFields = {
   price: document.querySelector("#result-price"),
   brand: document.querySelector("#result-brand"),
   name: document.querySelector("#result-name"),
-  order: document.querySelector("#result-order"),
   reason: document.querySelector("#result-reason"),
 };
 const confirmationFields = {
   brand: document.querySelector("#confirmation-brand"),
   name: document.querySelector("#confirmation-name"),
-  order: document.querySelector("#confirmation-order"),
 };
 const refreshDiagnostics = installDiagnostics({ state: appState });
 const onboardingController = createOnboardingController({
@@ -493,7 +491,6 @@ function renderResult(product) {
   resultFields.price.textContent = `¥${product.price}`;
   resultFields.brand.textContent = product.brand;
   resultFields.name.textContent = product.name;
-  resultFields.order.textContent = product.defaultOrder;
   const explanation = explainRecommendation(product, userPreference, {
     rollCount: appState.rollCount,
   });
@@ -518,7 +515,6 @@ function renderResult(product) {
 function renderConfirmation(product) {
   confirmationFields.brand.textContent = product.brand;
   confirmationFields.name.textContent = product.name;
-  confirmationFields.order.textContent = product.defaultOrder;
 }
 
 function applyHomeSelectionState(selectionState) {

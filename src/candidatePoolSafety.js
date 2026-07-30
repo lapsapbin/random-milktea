@@ -6,11 +6,11 @@ export const CANDIDATE_POOL_STATUSES = Object.freeze({
 });
 
 const EMPTY_POOL_MESSAGE =
-  "没有找到同时符合这些条件的饮品，试试少选一个条件";
+  "这几个条件放在一起有点难找，少选一个再试试";
 const SINGLE_POOL_MESSAGE =
-  "现在只有这一杯符合条件，可以返回调整条件";
+  "现在只有这一杯符合条件，也可以返回少选一个条件";
 const LIMITED_POOL_MESSAGE =
-  "现在只有 2 杯符合条件，可以返回调整条件";
+  "现在只有两杯符合条件，也可以返回少选一个条件";
 
 export function getCandidatePoolStatus(candidateCount) {
   if (!Number.isFinite(candidateCount) || candidateCount <= 0) {

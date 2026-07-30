@@ -13,25 +13,39 @@ import {
 } from "../src/companion/companionMessages.js";
 import { COMPANION_STATES } from "../src/companion/companionMachine.js";
 
-test("every companion state has several short personality messages", () => {
+test("every companion state reaches the Phase B personality pool target", () => {
+  const expectedMinimums = {
+    [COMPANION_STATES.BOOTING]: 4,
+    [COMPANION_STATES.IDLE]: 10,
+    [COMPANION_STATES.THINKING]: 12,
+    [COMPANION_STATES.RESULT_READY]: 12,
+    [COMPANION_STATES.CELEBRATING]: 8,
+    [COMPANION_STATES.LIKED]: 8,
+    [COMPANION_STATES.SUPPORTIVE]: 10,
+    [COMPANION_STATES.GENTLE_ERROR]: 8,
+  };
+
   for (const state of Object.values(COMPANION_STATES)) {
-    assert.ok(COMPANION_MESSAGES[state].length >= 3);
+    assert.ok(
+      COMPANION_MESSAGES[state].length >= expectedMinimums[state],
+      `${state}: message pool`,
+    );
     assert.ok(COMPANION_MESSAGES[state].every((message) => message.length > 0));
     assert.ok(COMPANION_MESSAGE_ANIMATIONS[state]);
   }
 });
 
-test("selector never repeats the same message consecutively per state", () => {
+test("selector avoids the most recent three messages per state", () => {
   const selectMessage = createCompanionMessageSelector({
     random: () => 0,
     now: () => ({ getHours: () => 9 }),
   });
-  const first = selectMessage(COMPANION_STATES.IDLE);
-  const second = selectMessage(COMPANION_STATES.IDLE);
-  const third = selectMessage(COMPANION_STATES.IDLE);
+  const selected = Array.from(
+    { length: 4 },
+    () => selectMessage(COMPANION_STATES.THINKING).message,
+  );
 
-  assert.notEqual(first.message, second.message);
-  assert.notEqual(second.message, third.message);
+  assert.equal(new Set(selected).size, 4);
 });
 
 test("local time maps to morning, afternoon, evening, and late-night tone", () => {
@@ -145,8 +159,17 @@ test("personality copy avoids customer-service failure language", () => {
 
   assert.doesNotMatch(
     copy,
-    /AI|用户|推荐|数据|反馈|系统|感谢您的反馈|我们会优化|抱歉没有满足/,
+    /AI|用户|推荐|数据|反馈|系统|为您|最优选择|精准匹配|完全懂你|保证你喜欢|偷偷|感谢您的反馈|我们会优化|抱歉没有满足/,
   );
+});
+
+test("all visible companion short copy omits a trailing full stop", () => {
+  const messages = [
+    ...Object.values(COMPANION_MESSAGES).flat(),
+    ...Object.values(COMPANION_TIME_MESSAGES).flat(),
+  ];
+
+  assert.ok(messages.every((message) => !/[。.]\s*$/u.test(message)));
 });
 
 test("liked and supportive copy stays close, warm, and actionable", () => {
@@ -154,8 +177,8 @@ test("liked and supportive copy stays close, warm, and actionable", () => {
   const supportive =
     COMPANION_MESSAGES[COMPANION_STATES.SUPPORTIVE].join("\n");
 
-  assert.match(liked, /开心|陪你|合心意/);
-  assert.match(supportive, /没关系|再挑|下一杯|换个方向/);
+  assert.match(liked, /记住|喜欢|开心|合心意/);
+  assert.match(supportive, /没关系|再挑|下一杯|换个方向|继续/);
 });
 
 test("all original companion states remain message-compatible", () => {

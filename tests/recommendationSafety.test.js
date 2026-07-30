@@ -109,15 +109,15 @@ test("candidate pool statuses expose the approved safety messages", () => {
   assert.equal(getCandidatePoolStatus(3), CANDIDATE_POOL_STATUSES.NORMAL);
   assert.equal(
     getCandidatePoolMessage(CANDIDATE_POOL_STATUSES.EMPTY),
-    "没有找到同时符合这些条件的饮品，试试少选一个条件",
+    "这几个条件放在一起有点难找，少选一个再试试",
   );
   assert.equal(
     getCandidatePoolMessage(CANDIDATE_POOL_STATUSES.SINGLE),
-    "现在只有这一杯符合条件，可以返回调整条件",
+    "现在只有这一杯符合条件，也可以返回少选一个条件",
   );
   assert.equal(
     getCandidatePoolMessage(CANDIDATE_POOL_STATUSES.LIMITED),
-    "现在只有 2 杯符合条件，可以返回调整条件",
+    "现在只有两杯符合条件，也可以返回少选一个条件",
   );
   assert.equal(
     getCandidatePoolMessage(CANDIDATE_POOL_STATUSES.NORMAL),
