@@ -1,7 +1,10 @@
 import { writeFile } from "node:fs/promises";
 
 import { validateProductCatalog } from "../src/data/catalogValidation.js";
-import { products } from "../src/data/products.js";
+import {
+  catalogSemanticEvidenceById,
+  products,
+} from "../src/data/products.js";
 import {
   DEVELOPER_FAVORITE_IDS,
   HOME_SELECTION_MODES,
@@ -49,6 +52,10 @@ function formatArray(value) {
   return Array.isArray(value) && value.length > 0
     ? value.join(", ")
     : "[]";
+}
+
+function formatNullable(value) {
+  return value === null || value === undefined ? "null" : String(value);
 }
 
 function getSource(product) {
@@ -114,6 +121,15 @@ const normalizedDuplicateCount = validation.errors.filter((error) =>
 ).length;
 const categoryCounts = Map.groupBy(products, (product) => product.category);
 const brandCounts = Map.groupBy(products, (product) => product.brand);
+const semanticEvidence = Object.values(catalogSemanticEvidenceById);
+
+function countSemanticValue(field, value) {
+  return products.filter((product) => product[field] === value).length;
+}
+
+function getSemanticEvidence(product, field) {
+  return catalogSemanticEvidenceById[product.id]?.[field]?.evidence ?? "unknown";
+}
 
 const lines = [
   "# V0.5.1 Catalog Product Mapping",
@@ -129,6 +145,10 @@ const lines = [
   `- 小狗私藏：**${DEVELOPER_FAVORITE_IDS.length}**`,
   `- 无普通入口：**${noOrdinaryEntryCount}**（全部为 pending validation）`,
   `- Normalized 重复：**${normalizedDuplicateCount}**`,
+  `- hasCaffeine：true **${countSemanticValue("hasCaffeine", true)}** / false **${countSemanticValue("hasCaffeine", false)}** / null **${countSemanticValue("hasCaffeine", null)}**`,
+  `- hasDairy：true **${countSemanticValue("hasDairy", true)}** / false **${countSemanticValue("hasDairy", false)}** / null **${countSemanticValue("hasDairy", null)}**`,
+  `- Comfort goal：**${products.filter((product) => product.goals.includes("comfort")).length}**`,
+  `- Phase 4.4A 推断：caffeine **${semanticEvidence.filter((entry) => entry.caffeine.inferred).length}** / dairy **${semanticEvidence.filter((entry) => entry.dairy.inferred).length}** / comfort **${semanticEvidence.filter((entry) => entry.comfort.inferred).length}**`,
   "",
   "### Category 数量",
   "",
@@ -171,8 +191,8 @@ const lines = [
   "",
   "## 全商品逐项映射",
   "",
-  "| Product ID | Brand | Name | Price | Category | Goals | 从当前规则推导出的首页池 | Temperatures | Flavors | Tags | Available | BaseWeight | 小狗私藏 | Validation notes | 数据来源 / 录入阶段 |",
-  "| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- |",
+  "| Product ID | Brand | Name | Price | Category | Goals | 从当前规则推导出的首页池 | hasCaffeine | Caffeine inference evidence | hasDairy | Dairy inference evidence | SweetnessLevel | Comfort inference evidence | Temperatures | Flavors | Tags | Available | BaseWeight | 小狗私藏 | Validation notes | 数据来源 / 录入阶段 |",
+  "| --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- |",
   ...sortedProducts.map(
     (product) =>
       `| \`${escapeCell(product.id)}\` | ${escapeCell(
@@ -181,6 +201,12 @@ const lines = [
         product.category
       }\` | ${escapeCell(formatArray(product.goals))} | ${escapeCell(
         getPools(product),
+      )} | ${escapeCell(formatNullable(product.hasCaffeine))} | ${escapeCell(
+        getSemanticEvidence(product, "caffeine"),
+      )} | ${escapeCell(formatNullable(product.hasDairy))} | ${escapeCell(
+        getSemanticEvidence(product, "dairy"),
+      )} | ${escapeCell(formatNullable(product.sweetnessLevel))} | ${escapeCell(
+        getSemanticEvidence(product, "comfort"),
       )} | ${escapeCell(formatArray(product.temperatures))} | ${escapeCell(
         formatArray(product.flavors),
       )} | ${escapeCell(formatArray(product.tags))} | ${
@@ -199,6 +225,8 @@ const lines = [
   "- 实体 cake 商品已经物理退役，当前 catalog 不再接受 `category: cake`；历史兼容代码和历史记录不受影响。",
   "- `goal-cake` 只作为旧状态兼容输入存在，会回退到 `goal-comfort`；当前 UI 不会生成它。",
   "- Brand 池和 surprise 均以 `available` 为前提。",
+  "- `hasCaffeine`、`hasDairy` 与 `comfort` evidence 仅用于 Phase 4.4A 语义审计，不参与权重计算。",
+  "- `explicit` 表示原 catalog 已有明确值或 goal；关键词、category、tag、flavor 证据来自集中式纯函数推断；`unknown` 保持待人工确认。",
 ];
 
 await writeFile(outputUrl, `${lines.join("\n")}\n`, "utf8");

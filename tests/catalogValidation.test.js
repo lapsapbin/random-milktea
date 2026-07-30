@@ -80,7 +80,7 @@ test("Phase 4.2 imports the six approved products with unique normalized ids", (
   }
 });
 
-test("unconfirmed restriction metadata remains null without inventing values", () => {
+test("approved imports gain only evidence-backed restriction semantics", () => {
   const importedProducts = products.filter((product) =>
     importedProductExpectations.has(product.id),
   );
@@ -92,7 +92,7 @@ test("unconfirmed restriction metadata remains null without inventing values", (
   assert.equal(importedProducts.length, 6);
 
   for (const product of importedProducts) {
-    assert.equal(product.hasCaffeine, null, `${product.id}: caffeine`);
+    assert.equal(product.hasCaffeine, true, `${product.id}: caffeine`);
     assert.equal(product.hasDairy, null, `${product.id}: dairy`);
     assert.equal(product.sweetnessLevel, null, `${product.id}: sweetness`);
     assert.equal(product.dairyLevel, null, `${product.id}: dairyLevel`);
@@ -101,7 +101,11 @@ test("unconfirmed restriction metadata remains null without inventing values", (
   }
 
   assert.equal(activatedProduct.available, true);
-  assert.deepEqual(activatedProduct.goals, ["energy", "refreshing"]);
+  assert.deepEqual(activatedProduct.goals, [
+    "energy",
+    "refreshing",
+    "comfort",
+  ]);
   assert.ok(availableProducts.includes(activatedProduct));
   assert.ok(
     importedProducts

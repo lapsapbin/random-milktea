@@ -1,4 +1,8 @@
 import { normalizeCatalogProduct } from "./catalogValidation.js";
+import {
+  applyCatalogSemanticInference,
+  getCatalogSemanticInference,
+} from "./catalogSemanticInference.js";
 
 const existingProducts = [
   {
@@ -2252,7 +2256,7 @@ const mixueStoreOrderRules = {
   note: "门店可能需要凑单，当前推荐只代表主杯选择。",
 };
 
-export const products = [
+const normalizedCatalogProducts = [
   ...existingProducts.map((product) => ({
     ...product,
     ...existingProductMetadata[product.id],
@@ -2265,7 +2269,24 @@ export const products = [
     ...product,
     ...(v051CatalogOverrides[product.id] ?? {}),
   }))
-  .map(normalizeCatalogProduct)
+  .map(normalizeCatalogProduct);
+
+const inferredCatalogProducts = normalizedCatalogProducts.map((product) => ({
+  product: applyCatalogSemanticInference(product),
+  evidence: getCatalogSemanticInference(product),
+}));
+
+export const catalogSemanticEvidenceById = Object.freeze(
+  Object.fromEntries(
+    inferredCatalogProducts.map(({ product, evidence }) => [
+      product.id,
+      Object.freeze(evidence),
+    ]),
+  ),
+);
+
+export const products = inferredCatalogProducts
+  .map(({ product }) => product)
   .map((product) => ({
     ...product,
     storeOrderRules: {

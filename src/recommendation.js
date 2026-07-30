@@ -24,7 +24,7 @@ export function filterProducts(products, goal, restrictions) {
         : product.goals.includes(goal));
 
     if (!matchesGoal) return false;
-    if (noCaffeine && product.hasCaffeine) return false;
+    if (noCaffeine && product.hasCaffeine !== false) return false;
     const sweetnessLevel = getKnownSweetnessLevel(product);
     if (
       lowSugar &&
@@ -33,7 +33,7 @@ export function filterProducts(products, goal, restrictions) {
       return false;
     }
     if (noIce && !product.temperatures.includes("no-ice")) return false;
-    if (noDairy && product.hasDairy) return false;
+    if (noDairy && product.hasDairy !== false) return false;
     if (underThirty && product.price > 30) return false;
 
     return true;
