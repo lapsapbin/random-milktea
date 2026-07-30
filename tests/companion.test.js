@@ -9,8 +9,10 @@ import {
   transitionCompanionState,
 } from "../src/companion/companionMachine.js";
 import {
+  COMPANION_LIGHT_TEASING_MESSAGES,
   COMPANION_MESSAGES,
   COMPANION_TIME_MESSAGES,
+  createCompanionMessageSelector,
   getCompanionMessage,
 } from "../src/companion/companionMessages.js";
 import { getCompanionPresentation } from "../src/companion/companionPresentation.js";
@@ -83,7 +85,8 @@ test("every companion state has messages and presentation metadata", () => {
 
 test("display states map to available local GIF assets", async () => {
   const expectedAssets = {
-    [COMPANION_STATES.IDLE]: "IMG_9236.GIF",
+    [COMPANION_STATES.BOOTING]: "IMG_9230.GIF",
+    [COMPANION_STATES.IDLE]: "IMG_9232.GIF",
     [COMPANION_STATES.THINKING]: "IMG_9235.GIF",
     [COMPANION_STATES.RESULT_READY]: "IMG_9234.GIF",
     [COMPANION_STATES.CELEBRATING]: "IMG_9233.GIF",
@@ -100,12 +103,36 @@ test("display states map to available local GIF assets", async () => {
       new URL(`../public/chihuahua/${fileName}`, import.meta.url),
     );
   }
+
+  const idleAsset = getCompanionAsset(COMPANION_STATES.IDLE);
+  assert.equal(idleAsset.id, "home-idle");
+  assert.match(idleAsset.alt, /乖乖陪在身边/);
+});
+
+test("light teasing reuses the result-ready state, asset, and animation", () => {
+  const selector = createCompanionMessageSelector({
+    random: () => 0.75,
+  });
+  const presentation = getCompanionPresentation(
+    COMPANION_STATES.RESULT_READY,
+    { messageSelector: selector },
+  );
+
+  assert.equal(presentation.state, COMPANION_STATES.RESULT_READY);
+  assert.equal(
+    presentation.message,
+    COMPANION_LIGHT_TEASING_MESSAGES[0],
+  );
+  assert.equal(presentation.asset.src, "/chihuahua/IMG_9234.GIF");
+  assert.equal(presentation.animation, "ears-up");
+  assert.equal(COMPANION_STATES.LIGHT_TEASING, undefined);
 });
 
 test("companion copy stays warm and free of product internals", () => {
   const allMessages = [
     ...Object.values(COMPANION_MESSAGES).flat(),
     ...Object.values(COMPANION_TIME_MESSAGES).flat(),
+    ...COMPANION_LIGHT_TEASING_MESSAGES,
   ].join("\n");
 
   assert.doesNotMatch(

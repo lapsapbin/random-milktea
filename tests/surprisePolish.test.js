@@ -22,7 +22,7 @@ test("result-ready and celebrating moments use distinct warm presentation", () =
 
   assert.equal(resultReady.state, COMPANION_STATES.RESULT_READY);
   assert.equal(celebrating.state, COMPANION_STATES.CELEBRATING);
-  assert.match(resultReady.message, /刚刚好|看看|适合|递给你/);
+  assert.match(resultReady.message, /怎么样|看看|还不错|挑到|发现/);
   assert.match(celebrating.message, /选好啦|好耶|轻松|期待/);
   assert.notEqual(resultReady.message, celebrating.message);
   assert.doesNotMatch(

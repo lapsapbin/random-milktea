@@ -11,44 +11,33 @@ export const COMPANION_MESSAGES = Object.freeze({
     "小狗准备好啦",
   ]),
   [COMPANION_STATES.IDLE]: Object.freeze([
-    "我在这儿，慢慢选",
-    "先歇一会儿，想喝什么交给我",
-    "今天已经做得很好啦",
-    "不着急，我们慢慢来",
-    "想不出来也没关系",
-    "先看看今天的心情",
-    "累了就停一会儿，我陪你",
-    "挑杯喜欢的，再继续忙吧",
-    "今天想喝点什么呀？",
-    "准备好了吗？今天喝什么交给我",
+    "我在呢",
+    "慢慢选呀",
+    "不急不急",
+    "今天想喝点什么呀",
+    "你挑，小狗陪着",
+    "不想费脑子就交给小狗吧",
+    "小狗先陪你逛一圈",
+    "选不出来的话，小狗再陪你看看",
   ]),
   [COMPANION_STATES.THINKING]: Object.freeze([
-    "让我认真想一下……",
-    "我看看哪一杯最像今天的你",
-    "先别费脑子，让我想想",
-    "马上就好，我认真挑一杯",
-    "候选好多，让小狗闻一闻",
-    "嗯……这个选择有点难诶",
-    "让我看看今天适合什么味道",
-    "耳朵竖起来，认真挑选中",
-    "再等一小会儿",
-    "今天的这一杯，要好好选",
-    "我在几杯之间犹豫一下",
-    "快找到啦，再闻一闻",
+    "小狗找找",
+    "等小狗一下下",
+    "我翻翻菜单哦",
+    "让我想想呀",
+    "小狗来挑一杯",
+    "我先帮你看一圈",
+    "我扒拉扒拉菜单",
+    "小狗先闻闻哪杯合适",
   ]),
   [COMPANION_STATES.RESULT_READY]: Object.freeze([
-    "这杯看起来刚刚好",
-    "今天就先看看它",
-    "我觉得这杯很适合现在",
-    "找到一杯想递给你的",
-    "选好啦，我陪你一起看看这杯",
-    "今天的小开心先放在这里",
-    "耳朵告诉我，这杯值得看一眼",
-    "也许今天就是这一杯",
-    "它好像在向你招手",
-    "先看看这杯合不合心意",
-    "这杯的感觉和今天很搭",
-    "找到了，递给你看看",
+    "这杯怎么样呀",
+    "先看看这杯",
+    "小狗觉得这杯还不错",
+    "小狗先挑到它了",
+    "这杯被小狗发现啦",
+    "小狗先把这杯扒拉出来了",
+    "小狗刚刚多看了它一眼",
   ]),
   [COMPANION_STATES.CELEBRATING]: Object.freeze([
     "选好啦，今天就喝这个",
@@ -94,6 +83,15 @@ export const COMPANION_MESSAGES = Object.freeze({
   ]),
 });
 
+export const COMPANION_LIGHT_TEASING_MESSAGES = Object.freeze([
+  "小狗继续翻牌",
+  "小狗先闻到这杯啦",
+  "小狗翻到这一页啦",
+  "小狗先把它圈起来",
+  "这杯先被小狗盯上了",
+  "可疑，感觉会好喝",
+]);
+
 export const COMPANION_TIME_PERIODS = Object.freeze({
   MORNING: "morning",
   AFTERNOON: "afternoon",
@@ -103,28 +101,20 @@ export const COMPANION_TIME_PERIODS = Object.freeze({
 
 export const COMPANION_TIME_MESSAGES = Object.freeze({
   [COMPANION_TIME_PERIODS.MORNING]: Object.freeze([
-    "早呀，慢慢醒，我陪你挑一杯",
-    "新的一天开始啦，先选一杯喜欢的",
-    "不着急，早上的第一杯慢慢挑",
-    "还没完全醒也没关系，我在这儿",
+    "早呀，小狗也醒啦",
+    "上午想喝点什么呀",
   ]),
   [COMPANION_TIME_PERIODS.AFTERNOON]: Object.freeze([
-    "忙到现在啦，先给自己一点小休息",
-    "慢慢挑，下午也该有一点甜",
-    "下午好，我陪你歇一会儿",
-    "先停一下，看看想喝什么",
+    "下午啦，小狗陪你看看",
+    "下午想喝点什么呀",
   ]),
   [COMPANION_TIME_PERIODS.EVENING]: Object.freeze([
-    "今天辛苦啦，晚一点也陪你慢慢挑",
-    "忙完了吗？挑一杯喜欢的歇一歇",
-    "晚上好，今天也给自己一点小奖励",
-    "一天快结束啦，先照顾一下自己",
+    "晚上啦，慢慢选呀",
+    "晚上想喝点什么呢",
   ]),
   [COMPANION_TIME_PERIODS.LATE_NIGHT]: Object.freeze([
-    "这么晚还没休息呀，我陪你慢慢挑",
-    "夜深啦，不着急，选一杯让自己舒服的",
-    "忙到这么晚，先陪你安静待一会儿",
-    "夜里慢一点也没关系",
+    "还没睡呀，小狗在呢",
+    "凌晨啦，不急不急",
   ]),
 });
 
@@ -161,13 +151,20 @@ export function getCompanionTimePeriod(value = new Date()) {
   if (hour >= 12 && hour < 18) {
     return COMPANION_TIME_PERIODS.AFTERNOON;
   }
-  if (hour >= 18 && hour < 23) {
+  if (hour >= 18) {
     return COMPANION_TIME_PERIODS.EVENING;
   }
   return COMPANION_TIME_PERIODS.LATE_NIGHT;
 }
 
 function getMessagesForState(state, options = {}) {
+  if (
+    state === COMPANION_STATES.RESULT_READY &&
+    options.lightTeasing === true
+  ) {
+    return COMPANION_LIGHT_TEASING_MESSAGES;
+  }
+
   if (
     state === COMPANION_STATES.IDLE &&
     COMPANION_TIME_MESSAGES[options.timePeriod]
@@ -225,12 +222,17 @@ export function createCompanionMessageSelector(options = {}) {
   const recentMessages = new Map();
   const fallbackCursors = new Map();
   const recentHistoryLimit = 3;
+  let initialIdleHandled = false;
 
   return function selectCompanionMessage(state) {
     const safeState = normalizeCompanionState(state);
     let timePeriod = null;
 
-    if (safeState === COMPANION_STATES.IDLE) {
+    if (
+      safeState === COMPANION_STATES.IDLE &&
+      !initialIdleHandled
+    ) {
+      initialIdleHandled = true;
       try {
         timePeriod = getCompanionTimePeriod(now());
       } catch {
@@ -238,11 +240,8 @@ export function createCompanionMessageSelector(options = {}) {
       }
     }
 
-    const messageOptions = { timePeriod };
-    const messages = getMessagesForState(
-      safeState,
-      messageOptions,
-    );
+    const messageOptions = { timePeriod, lightTeasing: false };
+    let messages = getMessagesForState(safeState, messageOptions);
     const cursorKey = `${safeState}:${timePeriod ?? "default"}`;
     let nextIndex;
 
@@ -253,7 +252,17 @@ export function createCompanionMessageSelector(options = {}) {
           1 - Number.EPSILON,
           Math.max(0, randomValue),
         );
-        nextIndex = Math.floor(normalizedValue * messages.length);
+        let poolValue = normalizedValue;
+
+        if (safeState === COMPANION_STATES.RESULT_READY) {
+          messageOptions.lightTeasing = normalizedValue >= 0.75;
+          messages = getMessagesForState(safeState, messageOptions);
+          poolValue = messageOptions.lightTeasing
+            ? (normalizedValue - 0.75) / 0.25
+            : normalizedValue / 0.75;
+        }
+
+        nextIndex = Math.floor(poolValue * messages.length);
       }
     } catch {
       // Use the deterministic cursor below.

@@ -959,9 +959,9 @@ async function initializeApp() {
 
     if (appState.currentPage === "home") {
       showPage("home");
+    } else {
+      notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_READY);
     }
-
-    notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_READY);
   }
 }
 
