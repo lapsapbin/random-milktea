@@ -12,6 +12,7 @@ import { filterProducts } from "../src/recommendation.js";
 import {
   DIAGNOSTIC_SCENARIOS,
   RESTRICTION_KEYS,
+  UI_RESTRICTION_KEYS,
   buildModeDefinitions,
   calculateEffectiveCandidateCount,
   calculateExactDistribution,
@@ -195,7 +196,7 @@ test("diagnostic stages reuse and agree with the production pipeline", () => {
   }
 });
 
-test("diagnostics expose unknown sweetness behavior without changing it", () => {
+test("diagnostics confirm unknown sweetness no longer receives memory weight", () => {
   assert.equal(audit.unknownMetadataAudit.sweetnessNullCount, 70);
   assert.equal(
     audit.unknownMetadataAudit.availableSweetnessNullCount,
@@ -203,10 +204,30 @@ test("diagnostics expose unknown sweetness behavior without changing it", () => 
   );
   assert.equal(
     audit.unknownMetadataAudit.lowSweetnessMemoryBoostedUnknownCount,
-    70,
+    0,
   );
   assert.deepEqual(
     audit.unknownMetadataAudit.observedAdjustmentValues,
-    [0.5],
+    [],
+  );
+});
+
+test("user-reachable diagnostics exclude noIce while legacy coverage remains", () => {
+  assert.deepEqual(UI_RESTRICTION_KEYS, [
+    "noCaffeine",
+    "lowSugar",
+    "noDairy",
+    "underThirty",
+  ]);
+  assert.equal(audit.userReachableRisks.combinationCountPerMode, 16);
+  assert.equal(audit.metadata.restrictionCombinationCount, 32);
+  assert.ok(
+    audit.userReachableRisks.perMode.every(
+      (mode) =>
+        mode.combinationCount === 16 &&
+        mode.risks.every(
+          (risk) => !risk.enabledKeys.includes("noIce"),
+        ),
+    ),
   );
 });

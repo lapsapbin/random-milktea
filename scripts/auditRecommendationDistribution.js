@@ -29,6 +29,9 @@ export const RESTRICTION_KEYS = Object.freeze([
   "noDairy",
   "underThirty",
 ]);
+export const UI_RESTRICTION_KEYS = Object.freeze(
+  RESTRICTION_KEYS.filter((key) => key !== "noIce"),
+);
 
 export const DIAGNOSTIC_SCENARIOS = Object.freeze([
   "neutral",
@@ -799,6 +802,75 @@ function summarizeRestrictionRisks(modeAudits) {
   return { collapse, singleBrand, restrictionImpact, overlap };
 }
 
+export function summarizeUserReachableRisks(modeAudits) {
+  const perMode = modeAudits.map((mode) => {
+    const combinations = mode.restrictions.filter(
+      (entry) => !entry.enabledKeys.includes("noIce"),
+    );
+    const emptyCount = combinations.filter(
+      (entry) => entry.candidateCount === 0,
+    ).length;
+    const singleCount = combinations.filter(
+      (entry) => entry.candidateCount === 1,
+    ).length;
+    const smallCount = combinations.filter(
+      (entry) =>
+        entry.candidateCount >= 2 && entry.candidateCount <= 3,
+    ).length;
+    const singleBrandCount = combinations.filter(
+      (entry) => entry.isSingleBrandAnomaly,
+    ).length;
+
+    return {
+      modeId: mode.id,
+      modeLabel: mode.label,
+      isBrandMode: mode.isBrandMode,
+      combinationCount: combinations.length,
+      emptyCount,
+      singleCount,
+      smallCount,
+      singleBrandCount,
+      risks: combinations
+        .filter(
+          (entry) =>
+            entry.candidateCount <= 3 ||
+            entry.isSingleBrandAnomaly,
+        )
+        .map((entry) => ({
+          restrictionId: entry.id,
+          enabledKeys: entry.enabledKeys,
+          candidateCount: entry.candidateCount,
+          brandCount: entry.brandCount,
+          candidateIds: entry.candidateIds,
+          brands: entry.brands,
+        })),
+    };
+  });
+
+  return {
+    visibleRestrictionKeys: [...UI_RESTRICTION_KEYS],
+    hiddenRestrictionKeys: ["noIce"],
+    combinationCountPerMode: 2 ** UI_RESTRICTION_KEYS.length,
+    emptyCount: perMode.reduce(
+      (total, mode) => total + mode.emptyCount,
+      0,
+    ),
+    singleCount: perMode.reduce(
+      (total, mode) => total + mode.singleCount,
+      0,
+    ),
+    smallCount: perMode.reduce(
+      (total, mode) => total + mode.smallCount,
+      0,
+    ),
+    singleBrandCount: perMode.reduce(
+      (total, mode) => total + mode.singleBrandCount,
+      0,
+    ),
+    perMode,
+  };
+}
+
 function createFutureRestrictionAudit(modes) {
   const modeResults = modes.map((mode) => {
     const scoped = scopeProductsForHomeSelection(products, mode.state);
@@ -1010,7 +1082,9 @@ function createUnknownMetadataAudit(catalog) {
       ),
     ].sort((left, right) => left - right),
     finding:
-      "matchesSweetness compares without a null guard, so JavaScript coerces null to 0 and a low-sweetness Memory preference boosts unknown sweetness metadata.",
+      boostedUnknownSweetness.length === 0
+        ? "Low-sweetness Memory matching now requires finite sweetness metadata; unknown values receive no sweetness bonus."
+        : "Low-sweetness Memory matching still boosts unknown sweetness metadata.",
   };
 }
 
@@ -1118,7 +1192,7 @@ export function runRecommendationAudit({
       noCaffeine:
         "排除 hasCaffeine === true；false 与 null 保留。",
       lowSugar:
-        "排除 sweetnessLevel > 2；0–2 与 null 保留。",
+        "只保留有限数值 sweetnessLevel 0–2；null、undefined、NaN、非有限值与 >2 均排除。",
       noIce:
         "只保留 temperatures 包含 no-ice；空数组或未知温度被排除。",
       noDairy: "排除 hasDairy === true；false 与 null 保留。",
@@ -1127,6 +1201,9 @@ export function runRecommendationAudit({
     catalog: createCatalogSummary(modes),
     scenarios,
     eligibilityRisks: summarizeRestrictionRisks(
+      neutralScenario.modes,
+    ),
+    userReachableRisks: summarizeUserReachableRisks(
       neutralScenario.modes,
     ),
     futureRestrictions: createFutureRestrictionAudit(modes),
@@ -1223,6 +1300,7 @@ export function createMachineSummary(audit) {
       restrictionImpact: audit.eligibilityRisks.restrictionImpact,
       overlap: audit.eligibilityRisks.overlap,
     },
+    userReachableRisks: audit.userReachableRisks,
     futureRestrictions: audit.futureRestrictions,
     skuAudit: audit.skuAudit,
     unknownMetadataAudit: audit.unknownMetadataAudit,
@@ -1572,7 +1650,7 @@ export function renderMarkdownReport(audit) {
     `- Memory 改权重商品：${representative.stageAudit.memoryChangedWeightCount}`,
     `- Feedback 在 Memory 后继续改权重商品：${representative.stageAudit.feedbackChangedWeightCount}`,
     "- Feedback signal 使用 product / category / flavor / taste-profile 的 OR 匹配；一个商品反馈可能传播到其他同类商品，而不是只影响单个 ID。",
-    `- Low-sweetness Memory fixture 会给 ${audit.unknownMetadataAudit.lowSweetnessMemoryBoostedUnknownCount} 个 sweetnessLevel=null 商品加权（其中 available ${audit.unknownMetadataAudit.availableLowSweetnessMemoryBoostedUnknownCount} 个，观测加成 ${audit.unknownMetadataAudit.observedAdjustmentValues.join(", ")}）；原因是数值比较把 null 转成 0。这是诊断发现，未修复。`,
+    `- Low-sweetness Memory fixture 给 sweetnessLevel=null 商品加权数量：${audit.unknownMetadataAudit.lowSweetnessMemoryBoostedUnknownCount}（available：${audit.unknownMetadataAudit.availableLowSweetnessMemoryBoostedUnknownCount}）。`,
     "",
     "## 12. Maximum legal adjustment 场景",
     "",
@@ -1639,7 +1717,7 @@ export function renderMarkdownReport(audit) {
     "",
     "1. **Catalog coverage / Entry mapping**：暖饮、小狗私藏和部分小品牌入口先天池较小，restriction 后更容易到 0–3 杯。",
     "2. **Restriction collapse**：候选数真正下降发生在 entry scope 与 filter；Memory / Feedback 不删候选。",
-    `3. **Unknown metadata**：noCaffeine / lowSugar / noDairy 把 null 当可保留；noIce 把空 temperatures 当不可接受。Memory 的 low-sweetness 比较还会把 null 当 0，使 ${audit.unknownMetadataAudit.availableLowSweetnessMemoryBoostedUnknownCount} 个 available unknown 商品获得 +0.5，行为不对称。`,
+    `3. **Unknown metadata**：noCaffeine / noDairy 把 null 当可保留；lowSugar 与 Memory sweetness matching 只接受有限数值；legacy noIce 把空 temperatures 当不可接受。当前 low-sweetness Memory 给 available unknown 商品加权数量为 ${audit.unknownMetadataAudit.availableLowSweetnessMemoryBoostedUnknownCount}。`,
     "4. **Brand SKU imbalance**：Starbucks 61 个 SKU 在商品级抽样中自然累加品牌概率。",
     "5. **BaseWeight / seed stacking**：seed 会叠加 category、brand、goals、flavors、tags，但正向总 cap 20；需要结合 JSON 的 >3× median 标记判断具体场景。",
     "6. **Memory / Feedback stacking**：两层按顺序加到 baseWeight；合法正向最大为 Memory +4、Feedback +4。Feedback OR matching 可扩大影响面，但不会删除其他商品。",
@@ -1713,6 +1791,7 @@ function parseCliArguments(argv) {
     format: "markdown",
     writeDocs: false,
     full: false,
+    reachable: false,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -1729,6 +1808,8 @@ function parseCliArguments(argv) {
       options.writeDocs = true;
     } else if (argument === "--full") {
       options.full = true;
+    } else if (argument === "--reachable") {
+      options.reachable = true;
     } else {
       throw new Error(`Unknown argument: ${argument}`);
     }
@@ -1736,6 +1817,9 @@ function parseCliArguments(argv) {
 
   if (!["markdown", "json"].includes(options.format)) {
     throw new Error(`Unsupported format: ${options.format}`);
+  }
+  if (options.reachable && options.format !== "json") {
+    throw new Error("--reachable requires --format json");
   }
 
   return options;
@@ -1763,7 +1847,11 @@ async function runCli() {
   const output =
     options.format === "json"
       ? `${JSON.stringify(
-          options.full ? audit : machineSummary,
+          options.reachable
+            ? machineSummary.userReachableRisks
+            : options.full
+              ? audit
+              : machineSummary,
           null,
           2,
         )}\n`

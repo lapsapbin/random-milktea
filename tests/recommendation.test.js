@@ -8,6 +8,7 @@ import {
   calculateRecommendationScore,
   explainPersonalizedWeight,
   explainRecommendation,
+  filterProducts,
   pickWeightedRandom,
   rankRecommendationCandidates,
 } from "../src/recommendation.js";
@@ -102,6 +103,75 @@ test("unknown products always keep a finite weight of at least one", () => {
 
   assert.ok(Number.isFinite(weight));
   assert.ok(weight >= 1);
+});
+
+test("low-sugar filtering requires known finite sweetness metadata", () => {
+  const sweetnessCases = [
+    ["null", null, false],
+    ["undefined", undefined, false],
+    ["nan", Number.NaN, false],
+    ["infinity", Number.POSITIVE_INFINITY, false],
+    ["zero", 0, true],
+    ["one", 1, true],
+    ["two", 2, true],
+    ["three", 3, false],
+  ];
+  const candidates = sweetnessCases.map(
+    ([id, sweetnessLevel]) => ({
+      id,
+      available: true,
+      category: "fruit-tea",
+      goals: ["refreshing"],
+      hasCaffeine: false,
+      hasDairy: false,
+      sweetnessLevel,
+      temperatures: ["iced", "no-ice"],
+      price: 18,
+    }),
+  );
+  const retainedIds = new Set(
+    filterProducts(candidates, "refreshing", {
+      lowSugar: true,
+    }).map((product) => product.id),
+  );
+
+  sweetnessCases.forEach(([id, , shouldRemain]) => {
+    assert.equal(retainedIds.has(id), shouldRemain, id);
+  });
+});
+
+test("legacy noIce filtering remains available below the hidden UI", () => {
+  const candidates = [
+    {
+      id: "supports-no-ice",
+      available: true,
+      category: "fruit-tea",
+      goals: ["refreshing"],
+      hasCaffeine: false,
+      hasDairy: false,
+      sweetnessLevel: 1,
+      temperatures: ["iced", "no-ice"],
+      price: 18,
+    },
+    {
+      id: "temperature-unknown",
+      available: true,
+      category: "fruit-tea",
+      goals: ["refreshing"],
+      hasCaffeine: false,
+      hasDairy: false,
+      sweetnessLevel: 1,
+      temperatures: [],
+      price: 18,
+    },
+  ];
+
+  assert.deepEqual(
+    filterProducts(candidates, "refreshing", {
+      noIce: true,
+    }).map((product) => product.id),
+    ["supports-no-ice"],
+  );
 });
 
 test("high-weight peach fruit tea appears more often than a rich milk drink", () => {

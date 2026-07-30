@@ -366,11 +366,6 @@
             <span class="check-option__box" aria-hidden="true"></span>
           </label>
           <label class="check-option">
-            <span>不要冰</span>
-            <input type="checkbox" name="noIce" />
-            <span class="check-option__box" aria-hidden="true"></span>
-          </label>
-          <label class="check-option">
             <span>不要奶</span>
             <input type="checkbox" name="noDairy" />
             <span class="check-option__box" aria-hidden="true"></span>
@@ -381,6 +376,14 @@
             <span class="check-option__box" aria-hidden="true"></span>
           </label>
         </fieldset>
+
+        <p
+          class="candidate-pool-notice candidate-pool-notice--error"
+          id="restriction-feedback"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <div class="actions">
           <button class="primary-button" type="button" id="recommend-button">帮我选一个</button>
@@ -398,6 +401,14 @@
         <p class="thinking" id="roll-status" role="status" aria-live="polite" hidden>
           正在替你想……
         </p>
+
+        <p
+          class="candidate-pool-notice"
+          id="candidate-pool-notice"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <article class="result-card" id="result-card">
           <div class="result-card__top">

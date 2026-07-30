@@ -6,6 +6,14 @@ export const initialRestrictions = {
   underThirty: false,
 };
 
+export function normalizeUiRestrictions(restrictions = {}) {
+  return {
+    ...initialRestrictions,
+    ...restrictions,
+    noIce: false,
+  };
+}
+
 export const appState = {
   currentPage: "home",
   selectionMode: "surprise",

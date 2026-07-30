@@ -152,3 +152,81 @@ test("recent selections add only a lightweight history bonus", () => {
   assert.ok(adjusted[0].memoryInfluence.recentBonus <= 1);
   assert.equal(adjusted[1].memoryInfluence.recentBonus, 0);
 });
+
+test("only finite sweetness values receive a low-sweetness memory bonus", () => {
+  const sweetnessCases = [
+    ["null", null, 0],
+    ["undefined", undefined, 0],
+    ["nan", Number.NaN, 0],
+    ["infinity", Number.POSITIVE_INFINITY, 0],
+    ["zero", 0, 0.5],
+    ["one", 1, 0.5],
+    ["two", 2, 0.5],
+    ["three", 3, 0],
+  ];
+  const sourceProducts = sweetnessCases.map(([id, sweetnessLevel]) =>
+    createProduct({
+      id,
+      category: "coffee",
+      goals: ["energy"],
+      flavors: [],
+      tags: [],
+      vibe: [],
+      sweetnessLevel,
+    }),
+  );
+  const adjusted = adjustProductsWithMemory(
+    {
+      preferences: {
+        preferred_sweetness_level: "low",
+      },
+      recentSelections: [],
+    },
+    sourceProducts,
+  );
+
+  sweetnessCases.forEach(([id, , expectedBonus], index) => {
+    const product = adjusted[index];
+    assert.equal(product.id, id);
+    assert.equal(
+      product.memoryInfluence.explicitBonus,
+      expectedBonus,
+      id,
+    );
+    assert.equal(
+      product.memoryInfluence.matchedFeatures.includes(
+        "sweetness:low",
+      ),
+      expectedBonus > 0,
+      id,
+    );
+    assert.ok(
+      product.memoryInfluence.reasons.every(
+        (reason) => !/低甜|少糖|低糖/.test(reason),
+      ),
+      id,
+    );
+  });
+});
+
+test("unknown sweetness does not suppress other memory features", () => {
+  const product = createProduct({ sweetnessLevel: null });
+  const [adjusted] = adjustProductsWithMemory(
+    {
+      preferences: {
+        preferred_categories: ["fruit-tea"],
+        preferred_sweetness_level: "low",
+      },
+      recentSelections: [],
+    },
+    [product],
+  );
+
+  assert.equal(adjusted.memoryInfluence.explicitBonus, 1.5);
+  assert.deepEqual(adjusted.memoryInfluence.matchedFeatures, [
+    "fruit-tea",
+  ]);
+  assert.ok(
+    adjusted.memoryInfluence.reasons.includes("你设置了果茶偏好"),
+  );
+});
