@@ -262,6 +262,54 @@ test("result-ready uses a deterministic 75/25 pool boundary", () => {
   );
 });
 
+test("every ordinary result-ready message is reachable from a fixed random value", () => {
+  const pool =
+    COMPANION_MESSAGES[COMPANION_STATES.RESULT_READY];
+
+  pool.forEach((expectedMessage, index) => {
+    const randomValue = 0.75 * ((index + 0.5) / pool.length);
+    let randomCalls = 0;
+    const selector = createCompanionMessageSelector({
+      random() {
+        randomCalls += 1;
+        return randomValue;
+      },
+    });
+
+    assert.ok(randomValue >= 0 && randomValue < 0.75);
+    assert.equal(
+      selector(COMPANION_STATES.RESULT_READY).message,
+      expectedMessage,
+      `ordinary index ${index} at random ${randomValue}`,
+    );
+    assert.equal(randomCalls, 1);
+  });
+});
+
+test("every light-teasing message is reachable from a fixed random value", () => {
+  const pool = COMPANION_LIGHT_TEASING_MESSAGES;
+
+  pool.forEach((expectedMessage, index) => {
+    const randomValue =
+      0.75 + 0.25 * ((index + 0.5) / pool.length);
+    let randomCalls = 0;
+    const selector = createCompanionMessageSelector({
+      random() {
+        randomCalls += 1;
+        return randomValue;
+      },
+    });
+
+    assert.ok(randomValue >= 0.75 && randomValue < 1);
+    assert.equal(
+      selector(COMPANION_STATES.RESULT_READY).message,
+      expectedMessage,
+      `teasing index ${index} at random ${randomValue}`,
+    );
+    assert.equal(randomCalls, 1);
+  });
+});
+
 test("invalid result-ready randomness falls back to ordinary copy deterministically", () => {
   const selector = createCompanionMessageSelector({
     random() {
