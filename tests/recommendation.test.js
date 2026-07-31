@@ -181,21 +181,49 @@ test("high-weight peach fruit tea appears more often than a rich milk drink", ()
   const lowWeightProduct = findProduct(
     "heytea-roasted-brown-sugar-bobo-milk",
   );
-  const counts = {
-    [highWeightProduct.id]: 0,
-    [lowWeightProduct.id]: 0,
+  const neutralWeightProduct = findProduct("starbucks-americano");
+  const candidates = [
+    highWeightProduct,
+    lowWeightProduct,
+    neutralWeightProduct,
+  ];
+  const sampleWithSeed = () => {
+    const seededRandom = createSeededRandom(20260801);
+    const branchDraws = [];
+    const counts = Object.fromEntries(
+      candidates.map((product) => [product.id, 0]),
+    );
+    let randomCallCount = 0;
+    const random = () => {
+      const value = seededRandom();
+      if (randomCallCount % 2 === 0) branchDraws.push(value);
+      randomCallCount += 1;
+      return value;
+    };
+
+    for (let sample = 0; sample < 2000; sample += 1) {
+      const selected = pickWeightedRandom(
+        candidates,
+        null,
+        userPreference,
+        { random },
+      );
+      counts[selected.id] += 1;
+    }
+
+    return { branchDraws, counts };
   };
 
-  for (let sample = 0; sample < 2000; sample += 1) {
-    const selected = pickWeightedRandom(
-      [highWeightProduct, lowWeightProduct],
-      null,
-      userPreference,
-    );
-    counts[selected.id] += 1;
-  }
+  const firstRun = sampleWithSeed();
+  const secondRun = sampleWithSeed();
 
-  assert.ok(counts[highWeightProduct.id] > counts[lowWeightProduct.id] * 5);
+  assert.deepEqual(firstRun, secondRun);
+  assert.ok(firstRun.branchDraws.some((value) => value < 0.2));
+  assert.ok(firstRun.branchDraws.some((value) => value >= 0.2));
+  assert.ok(
+    firstRun.counts[highWeightProduct.id] >
+      firstRun.counts[lowWeightProduct.id] * 5,
+  );
 });
 
 test("recent recommendation penalty prevents a top item from repeating every time", () => {
