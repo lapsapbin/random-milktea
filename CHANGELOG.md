@@ -7,6 +7,52 @@
 
 暂无待发布变更。
 
+## [0.5.1-rc.1] - 2026-07-31
+
+### Added
+
+- 61 个 Starbucks 门店饮品；
+- 茉莉奶白、爷爷不泡茶、爆蔗、淡马茶坊共 91 个商品；
+- 集中的 catalog semantic inference；
+- 可审计的 caffeine / dairy inference evidence；
+- morning、afternoon、evening、lateNight 四段时间文案；
+- 不新增 state 的 Light Teasing 文案池；
+- preference calibration 精确诊断脚本和确定性测试。
+
+### Changed
+
+- 首页从七入口收敛为六入口；
+- “给自己一点甜”接管 `dessert-drink`；
+- 首页 Idle GIF 改为 `IMG_9232.GIF`；
+- 各入口使用独立 seed preference；
+- Wake / Fresh 分别进行 Starbucks / 蜜雪冰城冷启动品牌校准；
+- Comfort 使用仅针对 Starbucks 的 SKU concentration correction；
+- Brand mode 使用中性 seed，不重复添加已选择品牌 bonus；
+- Dog favorites 11 项在空历史下冷启动等权。
+
+### Removed
+
+- “想吃点小幸福”入口；
+- 实体 cake 商品；
+- 满记甜品、古茗、本地甜品店、贡茶及其运行时商品；
+- `cake` category。
+
+### Fixed
+
+- unknown caffeine / dairy 不再被当作安全的 `false`；
+- 第一次时间文案不再被第二次 Idle 初始化覆盖；
+- normalized brand + product name 去重；
+- 品牌入口重复 brand bonus；
+- SKU 数量导致的 Comfort Starbucks 品牌集中。
+
+### Compatibility
+
+- 无 Supabase schema migration；
+- selection history 与 feedback 历史保留；
+- `recommendation.js` 核心算法未修改；
+- Memory → Feedback 顺序未修改；
+- Companion 仍为 presentation-only。
+
 ## [0.5.0] - 2026-07-28
 
 ### Added
