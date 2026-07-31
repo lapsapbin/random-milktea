@@ -7,7 +7,7 @@ import {
 } from "./appState.js";
 import { initializeAnonymousSession } from "./auth/anonymousAuth.js";
 import { products } from "./data/products.js";
-import { userPreference } from "./data/userPreference.js";
+import { resolveSeedPreferenceForSelectionMode } from "./data/selectionModePreference.js";
 import {
   createOnboardingController,
   createOnboardingDraftTracker,
@@ -39,6 +39,7 @@ import {
   loadEnrichedFeedbackHistory,
 } from "./services/feedbackHistoryAdapter.js";
 import { adjustProductsForRecommendation } from "./services/recommendationPipeline.js";
+import { applySelectionModeWeightCalibration } from "./services/selectionModeWeightAdapter.js";
 import { buildPersonalMemoryViewModel } from "./personalMemoryPresentation.js";
 import { returnToHome } from "./pageNavigation.js";
 import {
@@ -478,7 +479,7 @@ function skipOnboarding() {
   showPage("home");
 }
 
-function renderResult(product) {
+function renderResult(product, resolvedSeedPreference) {
   const hasResult = product !== null;
 
   resultCard.hidden = !hasResult;
@@ -491,9 +492,13 @@ function renderResult(product) {
   resultFields.price.textContent = `¥${product.price}`;
   resultFields.brand.textContent = product.brand;
   resultFields.name.textContent = product.name;
-  const explanation = explainRecommendation(product, userPreference, {
-    rollCount: appState.rollCount,
-  });
+  const explanation = explainRecommendation(
+    product,
+    resolvedSeedPreference,
+    {
+      rollCount: appState.rollCount,
+    },
+  );
   const memoryReasons = product.memoryInfluence?.reasons ?? [];
   const rerollReasons = explanation.reasons.filter(
     (reason) => reason === "换个口味看看",
@@ -553,18 +558,26 @@ function prepareResult(mode = "filtered", isReroll = false) {
     memory: appState.memory,
     feedbackHistory: appState.memory.feedbackHistory,
   });
+  const selectionState = {
+    selectionMode: appState.selectionMode,
+    selectedBrand: appState.selectedBrand,
+  };
   const selectionScopedProducts = scopeProductsForHomeSelection(
     adjustedProducts,
-    {
-      selectionMode: appState.selectionMode,
-      selectedBrand: appState.selectedBrand,
-    },
+    selectionState,
   );
+  const calibratedProducts = applySelectionModeWeightCalibration({
+    adjustedProducts: selectionScopedProducts,
+    catalogProducts: products,
+    selectionState,
+  });
+  const resolvedSeedPreference =
+    resolveSeedPreferenceForSelectionMode(selectionState);
   appState.selectedRestrictions = normalizeUiRestrictions(
     appState.selectedRestrictions,
   );
   const candidates = filterProducts(
-    selectionScopedProducts,
+    calibratedProducts,
     appState.selectedGoal,
     appState.selectedRestrictions,
   );
@@ -575,7 +588,7 @@ function prepareResult(mode = "filtered", isReroll = false) {
       pickWeightedRandom(
         eligibleCandidates,
         previousResultId,
-        userPreference,
+        resolvedSeedPreference,
       ),
   );
 
@@ -598,7 +611,7 @@ function prepareResult(mode = "filtered", isReroll = false) {
     resolution.status,
     resolution.message,
   );
-  renderResult(resolution.product);
+  renderResult(resolution.product, resolvedSeedPreference);
   showPage(resolution.destination);
   notifyCompanion(COMPANION_LIFECYCLE_EVENTS.RESULT_READY);
   return resolution.product;
