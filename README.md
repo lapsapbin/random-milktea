@@ -2,13 +2,13 @@
 
 sipplz 是一个移动端优先的小狗陪伴型饮品选择助手。它帮助两位亲近的用户在不反复比较菜单的情况下挑一杯饮品，也把选择过程做成一份轻量的小礼物。
 
-当前发布候选：**V0.5.1-rc.1 — Surprise Edition**
+当前发布候选：**V0.5.1-rc.2 — Surprise Edition**
 
 线上生产版本需在本次 RC 合并和部署验收后确认；本仓库不会仅凭 tag 或文档推断线上静态文件版本。
 
 [在线体验](https://sipplz.com) ·
-[RC Release Notes](docs/v0.5.1-rc.1-release-notes.md) ·
-[RC Release Checklist](docs/v0.5.1-rc.1-release-checklist.md) ·
+[RC Release Notes](docs/v0.5.1-rc.2-release-notes.md) ·
+[RC Release Checklist](docs/v0.5.1-rc.2-release-checklist.md) ·
 [Changelog](CHANGELOG.md)
 
 ## 产品定位
@@ -196,7 +196,7 @@ npm run preview
 ```
 
 `dist` 是构建产物且不提交 Git。Nginx 的安全发布、备份和回滚步骤见
-[V0.5.1 RC Nginx Deployment Runbook](docs/v0.5.1-rc.1-nginx-deployment-runbook.md)。
+[V0.5.1 RC Nginx Deployment Runbook](docs/v0.5.1-rc.2-nginx-deployment-runbook.md)。
 
 ## 已知限制
 
@@ -206,8 +206,8 @@ npm run preview
 - Personal Memory 使用显式偏好和简单历史，不是机器学习；
 - 匿名 session 会随浏览器数据清除而变化；
 - 自动化测试覆盖核心逻辑，但生产 Supabase、移动 Safari 和真实 Nginx 路径必须在部署阶段单独验收；
-- 仓库已有一个较早的 `v0.5.1-rc.1` tag；后续正式发布命名需在创建新 tag 前明确处理，不能移动历史 tag。
+- 仓库已有一个指向较早内容的 `v0.5.1-rc.1` tag；该历史 tag 保持不变，当前候选改用 `v0.5.1-rc.2` 作为未来 tag 名称。
 
 ## 下一步
 
-V0.5.1-rc.1 通过代码审阅、生产环境变量确认、移动设备验收和部署 smoke 后，才进入正式 V0.5.1 发布决策。
+V0.5.1-rc.2 通过代码审阅、生产环境变量确认、移动设备验收和部署 smoke 后，才进入正式 V0.5.1 发布决策。
