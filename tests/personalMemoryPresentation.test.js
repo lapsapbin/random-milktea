@@ -126,6 +126,26 @@ test("trend summary uses explainable category, refreshing, and sugar rules", () 
   ]);
 });
 
+test("unknown sweetness does not create a low-sugar memory trend", () => {
+  const unknownProduct = {
+    ...products[0],
+    id: "unknown-sweetness",
+    sweetnessLevel: null,
+  };
+  const trends = summarizeMemoryTrends(
+    [
+      {
+        product_id: unknownProduct.id,
+        selected_goal: "refreshing",
+        order_details: { default_order: "" },
+      },
+    ],
+    [unknownProduct],
+  );
+
+  assert.ok(trends.every((trend) => !/少糖|低甜|低糖/.test(trend)));
+});
+
 test("feedback summary separates liked and disliked patterns", () => {
   const summary = summarizeFeedbackPatterns([
     {

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f8f2ea" />
     <meta
       name="description"
-      content="不用纠结，按今天的感觉随机选一杯奶茶、咖啡或一份甜点。"
+      content="帮你轻松选一杯奶茶、咖啡或甜品感饮品。"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>今天喝什么？</title>
@@ -26,9 +26,8 @@
           <p class="eyebrow">小狗今天也在</p>
           <h1 id="home-title" tabindex="-1">
             今天辛苦啦 🐶<br />
-            让我猜猜你现在想喝什么。
+            让我猜猜你现在想喝什么
           </h1>
-          <p class="subtitle">不用想得太认真，跟着现在的心情走就好。</p>
         </div>
 
         <aside class="memory-prompt" id="memory-prompt" aria-labelledby="memory-prompt-title" hidden>
@@ -79,7 +78,7 @@
             <span class="choice-button__emoji" aria-hidden="true">🥤</span>
             <span class="choice-button__copy">
               <strong>给自己一点甜</strong>
-              <small>偷偷奖励一下今天努力的自己</small>
+              <small>给今天努力的你一点奖励</small>
             </span>
           </button>
           <button
@@ -130,7 +129,7 @@
             <span class="choice-button__copy">
               <span class="home-choice__note">小狗悄悄话</span>
               <strong>小狗私藏</strong>
-              <small>我偷偷觉得，你会喜欢这一杯</small>
+              <small>这杯我很喜欢，也想让你试试看</small>
             </span>
           </button>
           <button class="primary-button" type="button" id="surprise-button">
@@ -366,11 +365,6 @@
             <span class="check-option__box" aria-hidden="true"></span>
           </label>
           <label class="check-option">
-            <span>不要冰</span>
-            <input type="checkbox" name="noIce" />
-            <span class="check-option__box" aria-hidden="true"></span>
-          </label>
-          <label class="check-option">
             <span>不要奶</span>
             <input type="checkbox" name="noDairy" />
             <span class="check-option__box" aria-hidden="true"></span>
@@ -382,6 +376,14 @@
           </label>
         </fieldset>
 
+        <p
+          class="candidate-pool-notice candidate-pool-notice--error"
+          id="restriction-feedback"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
+
         <div class="actions">
           <button class="primary-button" type="button" id="recommend-button">帮我选一个</button>
           <button class="secondary-button" type="button" id="skip-button">跳过，直接 Roll</button>
@@ -392,12 +394,20 @@
       <section class="page" data-page="result" aria-labelledby="result-title" hidden>
         <div class="page__intro page__intro--compact">
           <p class="eyebrow">今天就喝这个</p>
-          <h1 id="result-title" tabindex="-1">替你选好啦。</h1>
+          <h1 id="result-title" tabindex="-1">替你选好啦</h1>
         </div>
 
         <p class="thinking" id="roll-status" role="status" aria-live="polite" hidden>
           正在替你想……
         </p>
+
+        <p
+          class="candidate-pool-notice"
+          id="candidate-pool-notice"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
         <article class="result-card" id="result-card">
           <div class="result-card__top">
@@ -406,7 +416,6 @@
           </div>
           <p class="result-card__brand" id="result-brand">霸王茶姬</p>
           <h2 id="result-name">伯牙绝弦</h2>
-          <p class="order-tag" id="result-order">少糖 / 去冰</p>
           <div class="result-card__divider"></div>
           <div class="recommendation-reason">
             <p class="reason-label">为什么推荐它</p>
@@ -451,14 +460,13 @@
         <div class="confirmation-icon" aria-hidden="true">🧋</div>
         <div class="page__intro page__intro--center">
           <p class="eyebrow">选择已记下</p>
-          <h1 id="confirmation-title" tabindex="-1">收到啦。</h1>
+          <h1 id="confirmation-title" tabindex="-1">收到啦</h1>
           <p class="subtitle">投喂员已经可以看到你的选择 🧋</p>
         </div>
 
         <div class="confirmation-summary" aria-label="已选商品">
           <p id="confirmation-brand">霸王茶姬</p>
           <strong id="confirmation-name">伯牙绝弦</strong>
-          <span id="confirmation-order">少糖 / 去冰</span>
         </div>
 
         <section class="feedback-card" aria-labelledby="feedback-title">

@@ -1,3 +1,5 @@
+import { getKnownSweetnessLevel } from "../productMetadata.js";
+
 const MAX_EXPLICIT_BONUS = 3;
 const MAX_RECENT_BONUS = 1;
 const MAX_TOTAL_BONUS = 4;
@@ -63,10 +65,11 @@ function matchesTasteProfile(product, profile) {
   }
 
   if (profile === "sweet") {
+    const sweetnessLevel = getKnownSweetnessLevel(product);
     return (
       searchableFeatures.has("sweet") ||
       searchableFeatures.has("dessert") ||
-      product.sweetnessLevel >= 3
+      (sweetnessLevel !== null && sweetnessLevel >= 3)
     );
   }
 
@@ -83,11 +86,14 @@ function matchesTasteProfile(product, profile) {
 }
 
 function matchesSweetness(product, preferredSweetness) {
-  if (preferredSweetness === "low") return product.sweetnessLevel <= 2;
+  const sweetnessLevel = getKnownSweetnessLevel(product);
+  if (sweetnessLevel === null) return false;
+
+  if (preferredSweetness === "low") return sweetnessLevel <= 2;
   if (preferredSweetness === "normal") {
-    return product.sweetnessLevel >= 2 && product.sweetnessLevel <= 3;
+    return sweetnessLevel >= 2 && sweetnessLevel <= 3;
   }
-  if (preferredSweetness === "sweet") return product.sweetnessLevel >= 4;
+  if (preferredSweetness === "sweet") return sweetnessLevel >= 4;
   return false;
 }
 

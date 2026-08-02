@@ -5,53 +5,92 @@ import {
 
 export const COMPANION_MESSAGES = Object.freeze({
   [COMPANION_STATES.BOOTING]: Object.freeze([
-    "我来啦，先抖抖耳朵。",
-    "等我伸个懒腰，马上陪你。",
-    "醒啦醒啦，今天也一起选。",
+    "我来啦，先抖抖耳朵",
+    "等我伸个懒腰，马上陪你",
+    "醒啦醒啦，今天也一起选",
+    "小狗准备好啦",
   ]),
   [COMPANION_STATES.IDLE]: Object.freeze([
-    "慢慢选，我在旁边陪你。",
-    "今天想喝点什么呀？",
-    "让我陪你选一杯吧～",
-    "准备好了吗？今天喝什么交给我。",
+    "我在呢",
+    "慢慢选呀",
+    "不急不急",
+    "今天想喝点什么呀",
+    "你挑，小狗陪着",
+    "不想费脑子就交给小狗吧",
+    "小狗先陪你逛一圈",
+    "选不出来的话，小狗再陪你看看",
   ]),
   [COMPANION_STATES.THINKING]: Object.freeze([
-    "让我认真想一下……",
-    "正在偷偷翻我的奶茶小本本 👀",
-    "嗯……这个选择有点难诶。",
-    "让我闻闻，今天哪一杯最合心情。",
+    "小狗找找",
+    "等小狗一下下",
+    "我翻翻菜单哦",
+    "让我想想呀",
+    "小狗来挑一杯",
+    "我先帮你看一圈",
+    "我扒拉扒拉菜单",
+    "小狗先闻闻哪杯合适",
   ]),
   [COMPANION_STATES.RESULT_READY]: Object.freeze([
-    "找到啦，我偷偷觉得这杯很适合今天。",
-    "选好啦，我陪你一起看看这杯。",
-    "就是它啦，今天的小开心先放在这里。",
-    "耳朵告诉我，这杯值得你看一眼。",
+    "这杯怎么样呀",
+    "先看看这杯",
+    "小狗觉得这杯还不错",
+    "小狗先挑到它了",
+    "这杯被小狗发现啦",
+    "小狗先把这杯扒拉出来了",
+    "小狗刚刚多看了它一眼",
   ]),
   [COMPANION_STATES.CELEBRATING]: Object.freeze([
-    "选定啦，我陪你一起期待这一杯。",
-    "好耶，今天的小开心已经在路上啦。",
-    "就这样决定吧，辛苦的今天也甜一点。",
-    "挑好啦，接下来一起等它来。",
+    "选好啦，今天就喝这个",
+    "好耶，这杯归你啦",
+    "决定好就不用再费脑子啦",
+    "希望它能让今天轻松一点",
+    "挑好啦，接下来一起等它来",
+    "就这样定下啦",
+    "今天这一杯有着落啦",
+    "小小期待一下它的到来",
   ]),
   [COMPANION_STATES.LIKED]: Object.freeze([
-    "你喜欢就好，我也跟着开心。",
-    "嘿嘿，挑对啦，这点小开心陪你收好。",
-    "这杯合心意的话，今天就多一点甜。",
-    "喜欢就好，下次还陪你慢慢挑。",
+    "记住啦，你喜欢这一杯",
+    "原来你喜欢这个味道",
+    "好的，下次看到它我会想到你",
+    "看来这次挑对啦",
+    "你喜欢就好，我也跟着开心",
+    "这杯合心意就好",
+    "嗯，这个味道可以留下",
+    "喜欢的话，下次还可以看看它",
   ]),
   [COMPANION_STATES.SUPPORTIVE]: Object.freeze([
-    "不合口味也没关系，我们换一杯看看。",
-    "这一杯先放下，我陪你再挑一个。",
-    "慢慢来，下一杯也许刚刚好。",
-    "换个方向吧，我还在这里陪你。",
+    "不喜欢也没关系，我们换一杯",
+    "这一杯不合适，那就再看看",
+    "没关系，小狗重新挑",
+    "划掉它，我们继续",
+    "这一杯先放下，我陪你再挑一个",
+    "慢慢来，下一杯也许刚刚好",
+    "换个方向吧，我还在这里陪你",
+    "口味不对很正常，再选一次就好",
+    "不用勉强喜欢，我们继续找",
+    "再给我一次机会，换个味道看看",
   ]),
   [COMPANION_STATES.GENTLE_ERROR]: Object.freeze([
-    "刚刚卡了一下，再试一次吧。",
-    "没关系，我们重新来～",
-    "我还在，重新选一次就好。",
-    "好像打了个小喷嚏，没事，你继续就好。",
+    "这里好像卡了一下，我们再试一次",
+    "这几个条件放在一起有点难找",
+    "没关系，回去少选一个条件就好",
+    "小狗刚刚没接住，再来一次",
+    "我还在，重新试一次就好",
+    "刚才打了个小喷嚏，再试试",
+    "先别着急，我们换一步试试",
+    "没有接住这次，再来就好",
   ]),
 });
+
+export const COMPANION_LIGHT_TEASING_MESSAGES = Object.freeze([
+  "小狗继续翻牌",
+  "小狗先闻到这杯啦",
+  "小狗翻到这一页啦",
+  "小狗先把它圈起来",
+  "这杯先被小狗盯上了",
+  "可疑，感觉会好喝",
+]);
 
 export const COMPANION_TIME_PERIODS = Object.freeze({
   MORNING: "morning",
@@ -62,24 +101,20 @@ export const COMPANION_TIME_PERIODS = Object.freeze({
 
 export const COMPANION_TIME_MESSAGES = Object.freeze({
   [COMPANION_TIME_PERIODS.MORNING]: Object.freeze([
-    "早呀，慢慢醒，我陪你挑一杯。",
-    "新的一天辛苦啦，先选一杯喜欢的。",
-    "不着急，早上的第一杯慢慢挑。",
+    "早呀，小狗也醒啦",
+    "上午想喝点什么呀",
   ]),
   [COMPANION_TIME_PERIODS.AFTERNOON]: Object.freeze([
-    "下午辛苦啦，我陪你挑一杯。",
-    "忙到现在啦，先给自己一点小休息。",
-    "慢慢挑，下午也该有一点甜。",
+    "下午啦，小狗陪你看看",
+    "下午想喝点什么呀",
   ]),
   [COMPANION_TIME_PERIODS.EVENING]: Object.freeze([
-    "今天辛苦啦，晚一点也陪你慢慢挑。",
-    "忙完了吗？挑一杯喜欢的歇一歇。",
-    "晚上好，今天也给自己一点小奖励。",
+    "晚上啦，慢慢选呀",
+    "晚上想喝点什么呢",
   ]),
   [COMPANION_TIME_PERIODS.LATE_NIGHT]: Object.freeze([
-    "这么晚还没休息呀，我陪你慢慢挑。",
-    "夜深啦，不着急，选一杯让自己舒服的。",
-    "辛苦到这么晚，先陪你安静待一会儿。",
+    "还没睡呀，小狗在呢",
+    "凌晨啦，不急不急",
   ]),
 });
 
@@ -116,13 +151,20 @@ export function getCompanionTimePeriod(value = new Date()) {
   if (hour >= 12 && hour < 18) {
     return COMPANION_TIME_PERIODS.AFTERNOON;
   }
-  if (hour >= 18 && hour < 23) {
+  if (hour >= 18) {
     return COMPANION_TIME_PERIODS.EVENING;
   }
   return COMPANION_TIME_PERIODS.LATE_NIGHT;
 }
 
 function getMessagesForState(state, options = {}) {
+  if (
+    state === COMPANION_STATES.RESULT_READY &&
+    options.lightTeasing === true
+  ) {
+    return COMPANION_LIGHT_TEASING_MESSAGES;
+  }
+
   if (
     state === COMPANION_STATES.IDLE &&
     COMPANION_TIME_MESSAGES[options.timePeriod]
@@ -177,14 +219,20 @@ export function createCompanionMessageSelector(options = {}) {
     typeof options.random === "function" ? options.random : Math.random;
   const now =
     typeof options.now === "function" ? options.now : () => new Date();
-  const previousMessages = new Map();
+  const recentMessages = new Map();
   const fallbackCursors = new Map();
+  const recentHistoryLimit = 3;
+  let initialIdleHandled = false;
 
   return function selectCompanionMessage(state) {
     const safeState = normalizeCompanionState(state);
     let timePeriod = null;
 
-    if (safeState === COMPANION_STATES.IDLE) {
+    if (
+      safeState === COMPANION_STATES.IDLE &&
+      !initialIdleHandled
+    ) {
+      initialIdleHandled = true;
       try {
         timePeriod = getCompanionTimePeriod(now());
       } catch {
@@ -192,11 +240,8 @@ export function createCompanionMessageSelector(options = {}) {
       }
     }
 
-    const messageOptions = { timePeriod };
-    const messages = getMessagesForState(
-      safeState,
-      messageOptions,
-    );
+    const messageOptions = { timePeriod, lightTeasing: false };
+    let messages = getMessagesForState(safeState, messageOptions);
     const cursorKey = `${safeState}:${timePeriod ?? "default"}`;
     let nextIndex;
 
@@ -207,7 +252,17 @@ export function createCompanionMessageSelector(options = {}) {
           1 - Number.EPSILON,
           Math.max(0, randomValue),
         );
-        nextIndex = Math.floor(normalizedValue * messages.length);
+        let poolValue = normalizedValue;
+
+        if (safeState === COMPANION_STATES.RESULT_READY) {
+          messageOptions.lightTeasing = normalizedValue >= 0.75;
+          messages = getMessagesForState(safeState, messageOptions);
+          poolValue = messageOptions.lightTeasing
+            ? (normalizedValue - 0.75) / 0.25
+            : normalizedValue / 0.75;
+        }
+
+        nextIndex = Math.floor(poolValue * messages.length);
       }
     } catch {
       // Use the deterministic cursor below.
@@ -221,14 +276,21 @@ export function createCompanionMessageSelector(options = {}) {
       );
     }
 
-    if (
-      messages.length > 1 &&
-      previousMessages.get(safeState) === messages[nextIndex]
-    ) {
-      nextIndex = (nextIndex + 1) % messages.length;
+    const recent = recentMessages.get(cursorKey) ?? [];
+    if (messages.length > recent.length) {
+      for (let offset = 0; offset < messages.length; offset += 1) {
+        const candidateIndex = (nextIndex + offset) % messages.length;
+        if (!recent.includes(messages[candidateIndex])) {
+          nextIndex = candidateIndex;
+          break;
+        }
+      }
     }
 
-    previousMessages.set(safeState, messages[nextIndex]);
+    recentMessages.set(
+      cursorKey,
+      [...recent, messages[nextIndex]].slice(-recentHistoryLimit),
+    );
     return getCompanionMessageDetails(
       safeState,
       nextIndex,

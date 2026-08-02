@@ -1,3 +1,5 @@
+import { getKnownSweetnessLevel } from "../productMetadata.js";
+
 const LIKED_BONUS = 3;
 const DISLIKED_PENALTY = -5;
 const MAX_FEEDBACK_BONUS = 4;
@@ -50,10 +52,11 @@ function getTasteProfiles(product) {
   const profiles = new Set(
     searchableFeatures.filter((feature) => TASTE_PROFILES.has(feature)),
   );
+  const sweetnessLevel = getKnownSweetnessLevel(product);
 
   if (
     searchableFeatures.includes("dessert") ||
-    product?.sweetnessLevel >= 3
+    (sweetnessLevel !== null && sweetnessLevel >= 3)
   ) {
     profiles.add("sweet");
   }

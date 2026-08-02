@@ -27,11 +27,11 @@ const expectedFavoriteIds = [
   "chagee-gui-fu-lan-xiang",
 ];
 
-test("cleaned bulk seed produces 124 valid records with normalized identities", () => {
+test("expanded catalog produces 215 valid records with normalized identities", () => {
   const validation = validateProductCatalog(products);
 
-  assert.equal(products.length, 124);
-  assert.equal(products.filter((product) => product.available).length, 119);
+  assert.equal(products.length, 215);
+  assert.equal(products.filter((product) => product.available).length, 210);
   assert.equal(validation.valid, true, validation.errors.join("\n"));
   assert.deepEqual(validation.errors, []);
 });
@@ -67,7 +67,7 @@ test("Starbucks transcription resolves to 61 screenshot products", () => {
   );
 });
 
-test("new Starbucks metadata stays unknown and temperature is name-backed", () => {
+test("new Starbucks semantics are evidence-backed and temperature remains name-backed", () => {
   const newStarbucksProducts = products.filter(
     (product) =>
       product.brand === "星巴克" &&
@@ -78,8 +78,14 @@ test("new Starbucks metadata stays unknown and temperature is name-backed", () =
   assert.equal(newStarbucksProducts.length, 60);
 
   for (const product of newStarbucksProducts) {
-    assert.equal(product.hasCaffeine, null, `${product.id}: caffeine`);
-    assert.equal(product.hasDairy, null, `${product.id}: dairy`);
+    assert.ok(
+      product.hasCaffeine === true || product.hasCaffeine === null,
+      `${product.id}: caffeine`,
+    );
+    assert.ok(
+      product.hasDairy === true || product.hasDairy === null,
+      `${product.id}: dairy`,
+    );
     assert.equal(product.sweetnessLevel, null, `${product.id}: sweetness`);
     assert.equal(product.dairyLevel, null, `${product.id}: dairyLevel`);
     assert.equal(product.available, true, `${product.id}: available`);
@@ -133,12 +139,12 @@ test("puppy favorite adapter has no mode-level weight override", async () => {
 
 test("all six visible home entries resolve safely after checkpoint", () => {
   const expectedCounts = new Map([
-    [HOME_SELECTION_MODES.GOAL_ENERGY, 65],
-    [HOME_SELECTION_MODES.GOAL_COMFORT, 68],
-    [HOME_SELECTION_MODES.GOAL_REFRESHING, 49],
+    [HOME_SELECTION_MODES.GOAL_ENERGY, 93],
+    [HOME_SELECTION_MODES.GOAL_COMFORT, 116],
+    [HOME_SELECTION_MODES.GOAL_REFRESHING, 106],
     [HOME_SELECTION_MODES.HOT, 14],
     [HOME_SELECTION_MODES.DEVELOPER_FAVORITES, 11],
-    [HOME_SELECTION_MODES.SURPRISE, 119],
+    [HOME_SELECTION_MODES.SURPRISE, 210],
   ]);
 
   for (const [mode, expectedCount] of expectedCounts) {
@@ -194,7 +200,7 @@ test("all available dessert drinks remain reachable through comfort", () => {
     filterProducts(products, "comfort", {}).map((product) => product.id),
   );
 
-  assert.equal(availableDessertDrinks.length, 28);
+  assert.equal(availableDessertDrinks.length, 53);
   assert.ok(
     availableDessertDrinks.every((product) =>
       comfortCandidates.has(product.id),
@@ -266,6 +272,16 @@ test("generated mapping contains every catalog product exactly once", async () =
     new URL("../docs/v0.5.1_catalog_product_mapping.md", import.meta.url),
     "utf8",
   );
+  for (const heading of [
+    "hasCaffeine",
+    "Caffeine inference evidence",
+    "hasDairy",
+    "Dairy inference evidence",
+    "SweetnessLevel",
+    "Comfort inference evidence",
+  ]) {
+    assert.ok(mapping.includes(heading), heading);
+  }
   const productSection =
     mapping.split("## 全商品逐项映射")[1]?.split("## 映射说明")[0] ?? "";
   const mappedRows =

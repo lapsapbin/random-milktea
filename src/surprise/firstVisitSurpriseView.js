@@ -3,7 +3,7 @@ import { COMPANION_STATES } from "../companion/companionMachine.js";
 
 export const FIRST_VISIT_SURPRISE_COPY = Object.freeze({
   title: "今天辛苦啦 🐶",
-  message: "让我陪你挑一杯吧。",
+  message: "让我陪你挑一杯吧",
 });
 
 function createInertView() {

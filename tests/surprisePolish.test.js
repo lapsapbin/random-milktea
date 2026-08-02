@@ -22,8 +22,8 @@ test("result-ready and celebrating moments use distinct warm presentation", () =
 
   assert.equal(resultReady.state, COMPANION_STATES.RESULT_READY);
   assert.equal(celebrating.state, COMPANION_STATES.CELEBRATING);
-  assert.match(resultReady.message, /找到啦|偷偷觉得|陪你/);
-  assert.match(celebrating.message, /选定啦|陪你|开心/);
+  assert.match(resultReady.message, /怎么样|看看|还不错|挑到|发现/);
+  assert.match(celebrating.message, /选好啦|好耶|轻松|期待/);
   assert.notEqual(resultReady.message, celebrating.message);
   assert.doesNotMatch(
     `${resultReady.message}\n${celebrating.message}`,
@@ -53,7 +53,7 @@ test("puppy favorite remains the existing presentation mode", async () => {
   assert.match(puppyEntry, /data-selection-mode="developer-favorites"/);
   assert.match(puppyEntry, /🐶/);
   assert.match(puppyEntry, /小狗悄悄话/);
-  assert.match(puppyEntry, /我偷偷觉得，你会喜欢这一杯/);
+  assert.match(puppyEntry, /这杯我很喜欢，也想让你试试看/);
 });
 
 test("presentation enhancements do not change recommendation filtering", () => {

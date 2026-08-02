@@ -122,3 +122,19 @@ test("controller stays outside recommendation and data modules", async () => {
     /COMPANION_LIFECYCLE_EVENTS\.SELECTION_CONFIRMED/,
   );
 });
+
+test("home initialization publishes only the first effective idle presentation", async () => {
+  const mainSource = await readFile(
+    new URL("../src/main.js", import.meta.url),
+    "utf8",
+  );
+  const initializationFinally = mainSource.slice(
+    mainSource.indexOf("} finally {"),
+    mainSource.indexOf("\n  }\n}", mainSource.indexOf("} finally {")),
+  );
+
+  assert.match(
+    initializationFinally,
+    /if \(appState\.currentPage === "home"\) \{\s*showPage\("home"\);\s*\} else \{\s*notifyCompanion\(COMPANION_LIFECYCLE_EVENTS\.APP_READY\);/s,
+  );
+});

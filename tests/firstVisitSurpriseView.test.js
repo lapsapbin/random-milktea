@@ -101,6 +101,7 @@ test("view renders a non-modal inline gift card with the required copy", () => {
   assert.equal(assetFallback.textContent, "🐕");
   assert.equal(title.textContent, FIRST_VISIT_SURPRISE_COPY.title);
   assert.equal(message.textContent, FIRST_VISIT_SURPRISE_COPY.message);
+  assert.doesNotMatch(message.textContent, /[。.]\s*$/u);
   assert.equal(closeButton.tagName, "button");
   assert.equal(closeButton.type, "button");
   assert.equal(closeButton.focusCount, 0);

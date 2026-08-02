@@ -20,9 +20,9 @@ export const COMPANION_ASSETS = Object.freeze({
     "/chihuahua/IMG_9230.GIF",
   ),
   [COMPANION_STATES.IDLE]: createGifAsset(
-    "sitting",
-    "安静坐着",
-    "/chihuahua/IMG_9236.GIF",
+    "home-idle",
+    "乖乖陪在身边",
+    "/chihuahua/IMG_9232.GIF",
   ),
   [COMPANION_STATES.THINKING]: createGifAsset(
     "sniffing",

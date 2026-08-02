@@ -1,3 +1,5 @@
+import { getKnownSweetnessLevel } from "./productMetadata.js";
+
 const DEFAULT_PREFERENCE_BONUS_CAP = 20;
 const DEFAULT_SAME_PRODUCT_MULTIPLIER = 0.3;
 const DEFAULT_EXPLORATION_RATE = 0.2;
@@ -22,10 +24,16 @@ export function filterProducts(products, goal, restrictions) {
         : product.goals.includes(goal));
 
     if (!matchesGoal) return false;
-    if (noCaffeine && product.hasCaffeine) return false;
-    if (lowSugar && product.sweetnessLevel > 2) return false;
+    if (noCaffeine && product.hasCaffeine !== false) return false;
+    const sweetnessLevel = getKnownSweetnessLevel(product);
+    if (
+      lowSugar &&
+      (sweetnessLevel === null || sweetnessLevel > 2)
+    ) {
+      return false;
+    }
     if (noIce && !product.temperatures.includes("no-ice")) return false;
-    if (noDairy && product.hasDairy) return false;
+    if (noDairy && product.hasDairy !== false) return false;
     if (underThirty && product.price > 30) return false;
 
     return true;

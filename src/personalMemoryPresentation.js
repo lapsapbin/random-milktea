@@ -1,3 +1,5 @@
+import { getKnownSweetnessLevel } from "./productMetadata.js";
+
 const categoryLabels = {
   "milk-tea": "奶茶",
   "fruit-tea": "果茶",
@@ -106,8 +108,9 @@ function getSweetnessSignal(selection, product) {
     return "low";
   }
   if (/正常糖|标准糖|全糖/.test(orderText)) return "normal";
-  if (product?.sweetnessLevel <= 2) return "low";
-  if (Number.isFinite(product?.sweetnessLevel)) return "normal";
+  const sweetnessLevel = getKnownSweetnessLevel(product);
+  if (sweetnessLevel !== null && sweetnessLevel <= 2) return "low";
+  if (sweetnessLevel !== null) return "normal";
 
   return null;
 }

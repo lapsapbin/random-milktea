@@ -915,6 +915,23 @@ h1:focus {
   border: 0;
 }
 
+.candidate-pool-notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body);
+  text-align: center;
+}
+
+.candidate-pool-notice--error {
+  color: var(--accent-dark);
+}
+
 .check-option {
   position: relative;
   display: flex;
@@ -1018,20 +1035,9 @@ h1:focus {
   letter-spacing: var(--tracking-tight);
 }
 
-.order-tag {
-  display: inline-block;
-  margin: var(--space-4) 0 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  color: var(--accent-dark);
-  background: var(--surface-soft);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-}
-
 .result-card__divider {
   height: 1px;
-  margin: var(--space-6) 0 var(--space-5);
+  margin: var(--space-5) 0;
   background: var(--border);
 }
 
@@ -1127,13 +1133,11 @@ h1:focus {
 }
 
 .confirmation-summary p,
-.confirmation-summary strong,
-.confirmation-summary span {
+.confirmation-summary strong {
   margin: 0;
 }
 
-.confirmation-summary p,
-.confirmation-summary span {
+.confirmation-summary p {
   color: var(--muted);
   font-size: 14px;
 }
@@ -1326,6 +1330,11 @@ h1:focus {
 
   .result-card h2 {
     font-size: 25px;
+    overflow-wrap: anywhere;
+  }
+
+  .candidate-pool-notice {
+    padding-inline: var(--space-3);
   }
 
   .recommendation-reason {

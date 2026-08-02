@@ -2,11 +2,12 @@ import "./style.css";
 import {
   appState,
   initialRestrictions,
+  normalizeUiRestrictions,
   resetAppState,
 } from "./appState.js";
 import { initializeAnonymousSession } from "./auth/anonymousAuth.js";
 import { products } from "./data/products.js";
-import { userPreference } from "./data/userPreference.js";
+import { resolveSeedPreferenceForSelectionMode } from "./data/selectionModePreference.js";
 import {
   createOnboardingController,
   createOnboardingDraftTracker,
@@ -38,6 +39,7 @@ import {
   loadEnrichedFeedbackHistory,
 } from "./services/feedbackHistoryAdapter.js";
 import { adjustProductsForRecommendation } from "./services/recommendationPipeline.js";
+import { applySelectionModeWeightCalibration } from "./services/selectionModeWeightAdapter.js";
 import { buildPersonalMemoryViewModel } from "./personalMemoryPresentation.js";
 import { returnToHome } from "./pageNavigation.js";
 import {
@@ -52,6 +54,10 @@ import {
   scopeProductsForHomeSelection,
 } from "./homeSelectionAdapter.js";
 import { initializeFirstVisitSurprise } from "./surprise/firstVisitSurprise.js";
+import {
+  CANDIDATE_POOL_STATUSES,
+  resolveCandidatePool,
+} from "./candidatePoolSafety.js";
 
 const pages = [...document.querySelectorAll("[data-page]")];
 const restrictionInputs = [...document.querySelectorAll(".restriction-list input")];
@@ -61,6 +67,12 @@ const resultCard = document.querySelector("#result-card");
 const rollStatus = document.querySelector("#roll-status");
 const emptyResult = document.querySelector("#empty-result");
 const resultActions = document.querySelector("#result-actions");
+const restrictionFeedback = document.querySelector(
+  "#restriction-feedback",
+);
+const candidatePoolNotice = document.querySelector(
+  "#candidate-pool-notice",
+);
 const submissionFeedback = document.querySelector("#submission-feedback");
 const feedbackButtons = [
   ...document.querySelectorAll("[data-sentiment]"),
@@ -111,13 +123,11 @@ const resultFields = {
   price: document.querySelector("#result-price"),
   brand: document.querySelector("#result-brand"),
   name: document.querySelector("#result-name"),
-  order: document.querySelector("#result-order"),
   reason: document.querySelector("#result-reason"),
 };
 const confirmationFields = {
   brand: document.querySelector("#confirmation-brand"),
   name: document.querySelector("#confirmation-name"),
-  order: document.querySelector("#confirmation-order"),
 };
 const refreshDiagnostics = installDiagnostics({ state: appState });
 const onboardingController = createOnboardingController({
@@ -431,9 +441,23 @@ function showPage(pageName) {
 }
 
 function syncRestrictions() {
+  const selectedRestrictions = normalizeUiRestrictions();
   restrictionInputs.forEach((input) => {
-    appState.selectedRestrictions[input.name] = input.checked;
+    selectedRestrictions[input.name] = input.checked;
   });
+  appState.selectedRestrictions = selectedRestrictions;
+}
+
+function renderCandidatePoolFeedback(status = null, message = "") {
+  const isEmpty = status === CANDIDATE_POOL_STATUSES.EMPTY;
+  restrictionFeedback.hidden = !isEmpty || !message;
+  restrictionFeedback.textContent = isEmpty ? message : "";
+  candidatePoolNotice.hidden = isEmpty || !message;
+  candidatePoolNotice.textContent = isEmpty ? "" : message;
+}
+
+function clearCandidatePoolFeedback() {
+  renderCandidatePoolFeedback();
 }
 
 function resetInterface() {
@@ -443,6 +467,7 @@ function resetInterface() {
   });
   confirmButton.disabled = false;
   renderSubmissionState("idle");
+  clearCandidatePoolFeedback();
   showPage("home");
 }
 
@@ -454,7 +479,7 @@ function skipOnboarding() {
   showPage("home");
 }
 
-function renderResult(product) {
+function renderResult(product, resolvedSeedPreference) {
   const hasResult = product !== null;
 
   resultCard.hidden = !hasResult;
@@ -467,10 +492,13 @@ function renderResult(product) {
   resultFields.price.textContent = `¥${product.price}`;
   resultFields.brand.textContent = product.brand;
   resultFields.name.textContent = product.name;
-  resultFields.order.textContent = product.defaultOrder;
-  const explanation = explainRecommendation(product, userPreference, {
-    rollCount: appState.rollCount,
-  });
+  const explanation = explainRecommendation(
+    product,
+    resolvedSeedPreference,
+    {
+      rollCount: appState.rollCount,
+    },
+  );
   const memoryReasons = product.memoryInfluence?.reasons ?? [];
   const rerollReasons = explanation.reasons.filter(
     (reason) => reason === "换个口味看看",
@@ -492,10 +520,10 @@ function renderResult(product) {
 function renderConfirmation(product) {
   confirmationFields.brand.textContent = product.brand;
   confirmationFields.name.textContent = product.name;
-  confirmationFields.order.textContent = product.defaultOrder;
 }
 
 function applyHomeSelectionState(selectionState) {
+  clearCandidatePoolFeedback();
   appState.selectionMode = selectionState.selectionMode;
   appState.selectedGoal = selectionState.selectedGoal;
   appState.selectedBrand = selectionState.selectedBrand;
@@ -530,32 +558,63 @@ function prepareResult(mode = "filtered", isReroll = false) {
     memory: appState.memory,
     feedbackHistory: appState.memory.feedbackHistory,
   });
+  const selectionState = {
+    selectionMode: appState.selectionMode,
+    selectedBrand: appState.selectedBrand,
+  };
   const selectionScopedProducts = scopeProductsForHomeSelection(
     adjustedProducts,
-    {
-      selectionMode: appState.selectionMode,
-      selectedBrand: appState.selectedBrand,
-    },
+    selectionState,
+  );
+  const calibratedProducts = applySelectionModeWeightCalibration({
+    adjustedProducts: selectionScopedProducts,
+    catalogProducts: products,
+    selectionState,
+  });
+  const resolvedSeedPreference =
+    resolveSeedPreferenceForSelectionMode(selectionState);
+  appState.selectedRestrictions = normalizeUiRestrictions(
+    appState.selectedRestrictions,
   );
   const candidates = filterProducts(
-    selectionScopedProducts,
+    calibratedProducts,
     appState.selectedGoal,
     appState.selectedRestrictions,
   );
   const previousResultId = appState.currentResultId;
-  const result = pickWeightedRandom(
+  const resolution = resolveCandidatePool(
     candidates,
-    previousResultId,
-    userPreference,
+    (eligibleCandidates) =>
+      pickWeightedRandom(
+        eligibleCandidates,
+        previousResultId,
+        resolvedSeedPreference,
+      ),
   );
 
   appState.recommendationMode = mode;
   appState.previousResultId = previousResultId;
-  appState.currentResultId = result?.id ?? null;
+  appState.currentResultId = resolution.product?.id ?? null;
   appState.rollCount = isReroll ? appState.rollCount + 1 : 0;
-  renderResult(result);
-  showPage("result");
+
+  if (!resolution.canRecommend) {
+    renderCandidatePoolFeedback(
+      resolution.status,
+      resolution.message,
+    );
+    showPage(resolution.destination);
+    notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_ERROR);
+    return null;
+  }
+
+  renderCandidatePoolFeedback(
+    resolution.status,
+    resolution.message,
+  );
+  renderResult(resolution.product, resolvedSeedPreference);
+  showPage(resolution.destination);
   notifyCompanion(COMPANION_LIFECYCLE_EVENTS.RESULT_READY);
+  return resolution.product;
 }
 
 document.querySelectorAll("[data-goal]").forEach((button) => {
@@ -675,7 +734,10 @@ onboardingForm.addEventListener("submit", async (event) => {
 });
 
 restrictionInputs.forEach((input) => {
-  input.addEventListener("change", syncRestrictions);
+  input.addEventListener("change", () => {
+    syncRestrictions();
+    clearCandidatePoolFeedback();
+  });
 });
 
 document.querySelector("#surprise-button").addEventListener("click", () => {
@@ -701,6 +763,7 @@ document.querySelector("#skip-button").addEventListener("click", () => {
 });
 
 document.querySelector("#restrictions-back-button").addEventListener("click", () => {
+  clearCandidatePoolFeedback();
   showPage("home");
 });
 
@@ -720,9 +783,11 @@ rerollButton.addEventListener("click", () => {
 });
 
 document.querySelector("#modify-button").addEventListener("click", () => {
+  clearCandidatePoolFeedback();
   showPage("restrictions");
 });
 document.querySelector("#empty-modify-button").addEventListener("click", () => {
+  clearCandidatePoolFeedback();
   showPage("restrictions");
 });
 
@@ -907,9 +972,9 @@ async function initializeApp() {
 
     if (appState.currentPage === "home") {
       showPage("home");
+    } else {
+      notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_READY);
     }
-
-    notifyCompanion(COMPANION_LIFECYCLE_EVENTS.APP_READY);
   }
 }
 
