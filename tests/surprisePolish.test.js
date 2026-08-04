@@ -106,6 +106,6 @@ test("result moment styling is state-scoped and token based", async () => {
   );
   assert.match(
     styles,
-    /\.home-choice--puppy-favorite\s*\{[\s\S]*var\(--color-canvas-warm\)/,
+    /\.home-choice--puppy-favorite\s*\{[\s\S]*?background: var\(--color-surface-2\)/,
   );
 });

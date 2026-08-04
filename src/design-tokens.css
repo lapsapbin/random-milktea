@@ -1,7 +1,18 @@
 :root {
   color-scheme: light;
 
-  /* Color */
+  /* Semantic color — warm paper, quiet surfaces, one restrained action */
+  --color-page: #f8f2ea;
+  --color-surface-1: #fffdf9;
+  --color-surface-2: #f3e7db;
+  --color-text: #3d302b;
+  --color-text-muted: #796b64;
+  --color-accent-decorative: #b8644f;
+  --color-accent-text: #984b3b;
+  --color-action-bg: #984b3b;
+  --color-action-text: #fffaf6;
+
+  /* Legacy color names retained while the remaining pages migrate */
   --color-canvas: #f8f2ea;
   --color-canvas-warm: #f2e5d8;
   --color-surface: #fffdf9;
@@ -14,7 +25,7 @@
   --color-border: #e7d9ce;
   --color-border-strong: #d8c2b3;
   --color-on-brand: #fffaf6;
-  --color-focus-ring: rgba(122, 64, 51, 0.35);
+  --color-focus-ring: #7a4033;
   --color-canvas-glow: rgba(232, 202, 175, 0.36);
   --color-surface-glass: rgba(255, 253, 249, 0.86);
   --color-surface-glass-soft: rgba(255, 253, 249, 0.76);
@@ -35,6 +46,12 @@
   --space-16: 64px;
   --space-20: 80px;
 
+  /* Composition */
+  --content-max: 560px;
+  --page-gutter: clamp(16px, 5vw, 24px);
+  --section-gap: clamp(24px, 5vw, 32px);
+  --stack-gap: 12px;
+
   /* Radius */
   --radius-xs: 8px;
   --radius-sm: 12px;
@@ -43,12 +60,20 @@
   --radius-xl: 30px;
   --radius-pill: 999px;
   --radius-round: 50%;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-focus: 24px;
 
   /* Shadow */
   --shadow-sm: 0 6px 20px rgba(86, 58, 45, 0.055);
   --shadow-md: 0 14px 36px rgba(86, 58, 45, 0.08);
   --shadow-lg: 0 18px 50px rgba(86, 58, 45, 0.1);
   --shadow-brand: 0 10px 24px var(--color-brand-shadow);
+
+  /* Controls */
+  --control-height: 48px;
+  --control-height-lg: 52px;
+  --touch-target-min: 44px;
 
   /* Typography */
   --font-family-sans:
@@ -61,7 +86,11 @@
   --font-size-lg: 18px;
   --font-size-xl: 22px;
   --font-size-2xl: 28px;
-  --font-size-display: clamp(30px, 8.5vw, 40px);
+  --font-size-label: 13px;
+  --font-size-support: 14px;
+  --font-size-card-title: 16px;
+  --font-size-page-title: clamp(28px, 6vw, 34px);
+  --font-size-display: clamp(29px, 7vw, 38px);
   --font-weight-regular: 400;
   --font-weight-medium: 600;
   --font-weight-semibold: 700;
@@ -74,6 +103,12 @@
   --tracking-tight: -0.035em;
   --tracking-label: 0.08em;
   --tracking-eyebrow: 0.12em;
+
+  /* Motion */
+  --duration-tap: 120ms;
+  --duration-page: 180ms;
+  --duration-emphasis: 320ms;
+  --ease-out-gentle: cubic-bezier(0.2, 0.75, 0.3, 1);
 
   /* V0.4 compatibility aliases */
   --background: var(--color-canvas);

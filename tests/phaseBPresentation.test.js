@@ -30,8 +30,11 @@ test("runtime home and result presentation contains the final Phase B copy", asy
       /<section class="page" data-page="result"[\s\S]*?<\/section>/,
     )?.[0] ?? "";
 
-  assert.match(home, /今天辛苦啦 🐶<br\s*\/>/);
-  assert.match(home, /让我猜猜你现在想喝什么\s*<\/h1>/);
+  assert.match(home, /home-title__line">今天辛苦啦 🐶<\/span>/);
+  assert.match(
+    home,
+    /home-title__line home-title__question">[\s\S]*?让我猜猜你现在想喝什么。[\s\S]*?<\/span>/,
+  );
   assert.doesNotMatch(home, /不用想得太认真|偷偷/);
   assert.match(home, /给今天努力的你一点奖励/);
   assert.match(home, /这杯我很喜欢，也想让你试试看/);

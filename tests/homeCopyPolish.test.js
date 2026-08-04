@@ -11,9 +11,15 @@ test("home greeting speaks as a companion and keeps one h1", async () => {
       /<section class="page" data-page="home"[\s\S]*?<\/section>/,
     )?.[0] ?? "";
 
-  assert.match(homeSection, /今天辛苦啦 🐶<br\s*\/>/);
-  assert.match(homeSection, /让我猜猜你现在想喝什么/);
-  assert.doesNotMatch(homeSection, /让我猜猜你现在想喝什么。/);
+  assert.match(
+    homeSection,
+    /<h1 class="home-title"[^>]*>[\s\S]*?<span class="home-title__line">今天辛苦啦 🐶<\/span>/,
+  );
+  assert.match(
+    homeSection,
+    /<span class="home-title__line home-title__question">[\s\S]*?让我猜猜你现在想喝什么。[\s\S]*?<\/span>/,
+  );
+  assert.doesNotMatch(homeSection, /<br\s*\/>/);
   assert.doesNotMatch(
     homeSection,
     /不用想得太认真，跟着现在的心情走就好/,

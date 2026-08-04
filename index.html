@@ -22,37 +22,14 @@
       </header>
 
       <section class="page" data-page="home" aria-labelledby="home-title">
-        <div class="page__intro">
-          <p class="eyebrow">小狗今天也在</p>
-          <h1 id="home-title" tabindex="-1">
-            今天辛苦啦 🐶<br />
-            让我猜猜你现在想喝什么
+        <div class="page__intro home-intro">
+          <h1 class="home-title" id="home-title" tabindex="-1">
+            <span class="home-title__line">今天辛苦啦 🐶</span>
+            <span class="home-title__line home-title__question">
+              让我猜猜你现在想喝什么。
+            </span>
           </h1>
         </div>
-
-        <aside class="memory-prompt" id="memory-prompt" aria-labelledby="memory-prompt-title" hidden>
-          <div>
-            <p class="memory-prompt__eyebrow">可选 · 约 30 秒</p>
-            <h2 id="memory-prompt-title">要不要先记住你的口味？</h2>
-            <p>下次回来时，可以继续使用这份偏好。</p>
-          </div>
-          <div class="memory-prompt__actions">
-            <button class="secondary-button" type="button" id="open-onboarding-button">
-              设置我的口味
-            </button>
-            <button class="text-button text-button--muted" type="button" id="dismiss-onboarding-button">
-              以后再说
-            </button>
-          </div>
-        </aside>
-
-        <p
-          class="memory-home-status"
-          id="memory-home-status"
-          role="status"
-          aria-live="polite"
-          hidden
-        ></p>
 
         <div class="button-list home-choice-grid" aria-label="选择今天想要的感觉">
           <button
@@ -132,10 +109,35 @@
               <small>这杯我很喜欢，也想让你试试看</small>
             </span>
           </button>
-          <button class="primary-button" type="button" id="surprise-button">
-            完全不想选，直接替我决定
-          </button>
         </div>
+
+        <button class="primary-button home-surprise-action" type="button" id="surprise-button">
+          完全不想选，直接替我决定
+        </button>
+
+        <aside class="memory-prompt" id="memory-prompt" aria-labelledby="memory-prompt-title" hidden>
+          <div>
+            <p class="memory-prompt__eyebrow">可选 · 约 30 秒</p>
+            <h2 id="memory-prompt-title">要不要先记住你的口味？</h2>
+            <p>下次回来时，可以继续使用这份偏好。</p>
+          </div>
+          <div class="memory-prompt__actions">
+            <button class="secondary-button" type="button" id="open-onboarding-button">
+              设置我的口味
+            </button>
+            <button class="text-button text-button--muted" type="button" id="dismiss-onboarding-button">
+              以后再说
+            </button>
+          </div>
+        </aside>
+
+        <p
+          class="memory-home-status"
+          id="memory-home-status"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
       </section>
 
       <section class="page" data-page="brand" aria-labelledby="brand-title" hidden>
