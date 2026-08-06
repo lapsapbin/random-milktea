@@ -46,7 +46,7 @@ function createFourStoreProduct(definition) {
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      default: "可以在想尝试这家门店时看看这一杯。",
+      default: `小狗先在${definition.brand}看到这杯。`,
     },
     vibe: [],
     dairyLevel: null,

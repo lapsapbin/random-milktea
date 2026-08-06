@@ -44,7 +44,7 @@ test("registered static UI sentences and accessible labels omit terminal full st
     "还没有最近选择",
     "确认一杯之后，它会出现在这里",
     "没关系，也可以什么都不选",
-    "今天需要一点甜甜的安慰，但又不会喝得太腻",
+    "小狗正在认真挑这一杯",
     "没有完全符合的选项",
   ];
   const accessibleCopy = [
@@ -120,7 +120,7 @@ test("companion, surprise, recommendation, and memory presentation copy follows 
   const surpriseCopy = Object.values(FIRST_VISIT_SURPRISE_COPY);
   const explanations = [
     formatRecommendationExplanation(
-      { reasons: ["你喜欢桃子味"] },
+      { reasons: ["这杯带一点桃子味"] },
       "默认理由。",
     ),
     formatRecommendationExplanation({ reasons: [] }, "默认理由。"),
@@ -150,9 +150,9 @@ test("companion, surprise, recommendation, and memory presentation copy follows 
     assertNoTerminalFullStop(copy, copy);
   }
 
-  assert.equal(explanations[0], "因为你喜欢桃子味");
+  assert.equal(explanations[0], "这杯带一点桃子味");
   assert.equal(explanations[1], "默认理由");
-  assert.equal(explanations[2], "这次换个口味看看。默认理由");
+  assert.equal(explanations[2], "小狗又翻了一杯，默认理由");
 });
 
 test("punctuation presentation leaves product names, versions, decimals, and URLs intact", async () => {

@@ -159,7 +159,7 @@ function calculateMemoryInfluence(product, modifiers) {
     explicitBonus += 1.5;
     addUnique(matchedFeatures, product.category);
     reasons.push(
-      `你设置了${categoryLabels[product.category] ?? product.category}偏好`,
+      `记得你想多看看${categoryLabels[product.category] ?? product.category}`,
     );
   }
 
@@ -169,7 +169,7 @@ function calculateMemoryInfluence(product, modifiers) {
     explicitBonus += 0.75;
     addUnique(matchedFeatures, profile);
     reasons.push(
-      `你喜欢${tasteProfileLabels[profile] ?? profile}口感`,
+      `${tasteProfileLabels[profile] ?? profile}口感是你记下过的`,
     );
   }
 
@@ -178,7 +178,7 @@ function calculateMemoryInfluence(product, modifiers) {
 
     explicitBonus += 1;
     addUnique(matchedFeatures, flavor);
-    reasons.push(`你记下了对${flavorLabels[flavor] ?? flavor}味的偏好`);
+    reasons.push(`${flavorLabels[flavor] ?? flavor}味也在你的小记录里`);
   }
 
   if (
@@ -236,7 +236,7 @@ function calculateMemoryInfluence(product, modifiers) {
 
   if (recentCategoryBonus > 0) {
     reasons.push(
-      `你最近选过${categoryLabels[product.category] ?? product.category}`,
+      `最近刚选过${categoryLabels[product.category] ?? product.category}`,
     );
     addUnique(matchedFeatures, `recent:${product.category}`);
   }

@@ -309,9 +309,9 @@ test("recommendation explanation reflects matched preferences and rerolls", () =
   });
 
   assert.ok(explanation.reasons.includes("换个口味看看"));
-  assert.ok(explanation.reasons.includes("你喜欢桃子味"));
-  assert.ok(explanation.reasons.includes("你偏好清爽果茶"));
-  assert.ok(explanation.reasons.includes("LINLEE邻里符合你的品牌偏好"));
+  assert.ok(explanation.reasons.includes("这杯带一点桃子味"));
+  assert.ok(explanation.reasons.includes("今天可以看看清爽果茶"));
+  assert.ok(explanation.reasons.includes("小狗在LINLEE邻里先翻到这杯"));
   assert.ok(explanation.matchedFeatures.includes("peach"));
   assert.ok(explanation.matchedFeatures.includes("fruit-tea"));
   assert.ok(explanation.matchedFeatures.includes("refreshing"));

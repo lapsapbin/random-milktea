@@ -137,7 +137,7 @@ const existingProducts = [
     baseWeight: 9,
     available: true,
     recommendationReasons: {
-      comfort: "想喝一杯不会出错的经典口味时，可以选它。",
+      comfort: "想喝经典珍珠奶茶时，可以看看它。",
       dessert: "珍珠让这一杯多一点咀嚼感，也更有满足感。",
       default: "经典奶茶和珍珠，简单又熟悉。",
     },
@@ -183,9 +183,9 @@ const existingProducts = [
     baseWeight: 6,
     available: true,
     recommendationReasons: {
-      comfort: "预算不高又想喝点甜的，它很直接。",
+      comfort: "想喝点甜的，它简单又直接。",
       dessert: "珍珠和奶茶能快速补上一点甜味满足。",
-      default: "简单、熟悉，也不会给钱包太大压力。",
+      default: "经典珍珠奶茶，简单也熟悉。",
     },
     vibe: ["reward", "comfort"],
     emoji: "🧋",
@@ -276,7 +276,7 @@ const existingProducts = [
     available: true,
     recommendationReasons: {
       refreshing: "只是想清清爽爽喝点东西时，柠檬水就很合适。",
-      default: "酸甜直接，价格也没有压力。",
+      default: "柠檬酸甜直接，喝起来很利落。",
     },
     vibe: ["refreshing", "energy"],
     emoji: "🍋",
@@ -458,7 +458,7 @@ const existingProducts = [
     recommendationReasons: {
       comfort: "温热芋泥和牛奶很柔和，适合需要安慰的时候。",
       dessert: "绵密芋泥带来真正吃甜品一样的满足感。",
-      default: "芋泥浓厚，但少糖之后不会太有负担。",
+      default: "芋泥口感浓厚，适合慢慢喝。",
     },
     vibe: ["warm", "comfort", "reward"],
     emoji: "🍠",
@@ -1006,7 +1006,7 @@ const realProducts = [
     available: true,
     recommendationReasons: {
       refreshing: "西瓜让甘露类饮品多一点清爽感。",
-      default: "水果风味丰富，但基底奶感需要进一步确认。",
+      default: "西瓜和芒果都在，果味会更丰富。",
     },
     vibe: ["refreshing", "reward"],
     dairyLevel: 2,
@@ -1060,7 +1060,7 @@ const realProducts = [
     available: true,
     recommendationReasons: {
       refreshing: "想喝杨枝甘露又怕太厚重时，清爽版更合适。",
-      default: "仍是甘露类饮品，实际奶感需要按门店版本确认。",
+      default: "清爽版甘露，整体会轻一点。",
     },
     vibe: ["refreshing", "reward"],
     dairyLevel: 1,
@@ -1165,7 +1165,7 @@ const realProducts = [
     baseWeight: 9,
     available: true,
     recommendationReasons: {
-      refreshing: "茶感明显、柠檬清爽，正好符合偏好的水果茶方向。",
+      refreshing: "茶感和柠檬酸香都很清楚，整体走清爽方向。",
       default: "鸭屎香和柠檬的组合茶感清楚，不带奶感。",
     },
     vibe: ["refreshing", "energy", "focus"],
@@ -1243,7 +1243,7 @@ const realProducts = [
     baseWeight: 9,
     available: true,
     recommendationReasons: {
-      refreshing: "白桃、乌龙和柠檬都符合偏好，清爽又有茶感。",
+      refreshing: "白桃、乌龙和柠檬都在，清爽里也有茶感。",
       default: "桃香柔和，柠檬和乌龙让整体保持轻快。",
     },
     vibe: ["refreshing", "gentle", "energy"],
@@ -1375,7 +1375,7 @@ const realProducts = [
     available: true,
     recommendationReasons: {
       comfort: "只有明确想喝浓郁甜品饮时，才更适合选它。",
-      default: "配料和奶感偏重，会通过偏好模型降低出现概率。",
+      default: "这杯配料感更足，整体也偏浓郁。",
     },
     vibe: ["reward", "comfort"],
     dairyLevel: 4,
@@ -1685,7 +1685,7 @@ function createBulkCatalogProduct({
     baseWeight,
     available: true,
     recommendationReasons: {
-      default: `${name}提供一种不同的菜单选择。`,
+      default: `小狗先在${brand}看到这杯。`,
     },
     vibe: [],
     dairyLevel: null,

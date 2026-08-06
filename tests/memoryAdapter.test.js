@@ -65,7 +65,7 @@ test("explicit memory preferences add a small capped weight bonus", () => {
   assert.ok(adjusted.baseWeight <= product.baseWeight + 4);
   assert.equal(adjusted.memoryInfluence.explicitBonus, 3);
   assert.ok(
-    adjusted.memoryInfluence.reasons.includes("你设置了果茶偏好"),
+    adjusted.memoryInfluence.reasons.includes("记得你想多看看果茶"),
   );
   assert.equal(product.memoryInfluence, undefined);
   assert.equal(product.baseWeight, 6);
@@ -227,6 +227,6 @@ test("unknown sweetness does not suppress other memory features", () => {
     "fruit-tea",
   ]);
   assert.ok(
-    adjusted.memoryInfluence.reasons.includes("你设置了果茶偏好"),
+    adjusted.memoryInfluence.reasons.includes("记得你想多看看果茶"),
   );
 });

@@ -217,12 +217,12 @@ const categoryLabels = {
 };
 
 const tagReasonTemplates = {
-  fruit: "水果风味符合你的偏好",
-  refreshing: "整体方向清爽",
-  "tea-forward": "茶感明显，符合你的偏好",
-  light: "整体口感偏轻盈",
-  citrus: "柑橘酸香符合你的偏好",
-  peach: "桃子风味符合你的偏好",
+  fruit: "这杯的果味更亮一点",
+  refreshing: "这杯走清爽方向",
+  "tea-forward": "这杯的茶感更明显",
+  light: "整体会轻盈一点",
+  citrus: "柑橘酸香会更醒一点",
+  peach: "桃子风味会更靠前",
 };
 
 const tagPenaltyLabels = {
@@ -249,7 +249,7 @@ export function explainRecommendation(product, preference, context = {}) {
       flavor,
     );
     if (score > 0) {
-      reasons.push(`你喜欢${flavorLabels[flavor] ?? flavor}味`);
+      reasons.push(`这杯带一点${flavorLabels[flavor] ?? flavor}味`);
       addUnique(matchedFeatures, flavor);
     } else if (score < 0) {
       penalties.push(`${flavorLabels[flavor] ?? flavor}味不是你的优先偏好`);
@@ -261,7 +261,9 @@ export function explainRecommendation(product, preference, context = {}) {
     product?.category,
   );
   if (categoryScore > 0) {
-    reasons.push(`你偏好${categoryLabels[product.category] ?? product.category}`);
+    reasons.push(
+      `今天可以看看${categoryLabels[product.category] ?? product.category}`,
+    );
     addUnique(matchedFeatures, product.category);
   } else if (categoryScore < 0) {
     penalties.push(
@@ -272,7 +274,7 @@ export function explainRecommendation(product, preference, context = {}) {
   for (const tag of product?.tags ?? []) {
     const score = getFinitePreferenceValue(preference?.tagPreference, tag);
     if (score > 0) {
-      reasons.push(tagReasonTemplates[tag] ?? `${tag}符合你的偏好`);
+      reasons.push(tagReasonTemplates[tag] ?? "这杯还有点不一样");
       addUnique(matchedFeatures, tag);
     } else if (score < 0) {
       penalties.push(tagPenaltyLabels[tag] ?? `${tag}会降低推荐优先级`);
@@ -284,7 +286,7 @@ export function explainRecommendation(product, preference, context = {}) {
     product?.brand,
   );
   if (brandScore > 0) {
-    reasons.push(`${product.brand}符合你的品牌偏好`);
+    reasons.push(`小狗在${product.brand}先翻到这杯`);
     addUnique(matchedFeatures, product.brand);
   } else if (brandScore < 0) {
     penalties.push(`${product.brand}不是你的优先品牌`);

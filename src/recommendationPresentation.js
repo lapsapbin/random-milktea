@@ -1,27 +1,28 @@
 function joinReasons(reasons) {
   if (reasons.length === 1) return reasons[0];
-  if (reasons.length === 2) return `${reasons[0]}，也因为${reasons[1]}`;
-
-  return `${reasons.slice(0, -1).join("、")}，也因为${reasons.at(-1)}`;
+  return reasons.join("，");
 }
 
 function removeTerminalFullStop(value) {
   return `${value ?? ""}`.replace(/[。.]+$/u, "");
 }
 
+function joinRerollReason(reason) {
+  if (!reason) return "小狗又翻了一杯";
+  return `${reason.startsWith("小狗") ? "又翻了一杯" : "小狗又翻了一杯"}，${reason}`;
+}
+
 export function formatRecommendationExplanation(explanation, fallbackReason) {
   const reasons = Array.isArray(explanation?.reasons)
-    ? explanation.reasons.filter((reason) => reason !== "换个口味看看").slice(0, 3)
+    ? explanation.reasons.filter((reason) => reason !== "换个口味看看").slice(0, 2)
     : [];
   const isReroll = explanation?.reasons?.includes("换个口味看看") ?? false;
 
   if (reasons.length === 0) {
     const reason = removeTerminalFullStop(fallbackReason);
-    return isReroll
-      ? `这次换个口味看看。${reason}`
-      : reason;
+    return isReroll ? joinRerollReason(reason) : reason;
   }
 
-  const prefix = isReroll ? "这次换个口味，" : "";
-  return `${prefix}因为${joinReasons(reasons)}`;
+  const reason = joinReasons(reasons);
+  return isReroll ? joinRerollReason(reason) : reason;
 }
