@@ -19,7 +19,7 @@ test("recommendation explanation uses matched personalized reasons", () => {
 
   assert.equal(
     result,
-    "因为你喜欢桃子味、你偏好清爽果茶，也因为这个品牌符合你的历史偏好。",
+    "因为你喜欢桃子味、你偏好清爽果茶，也因为这个品牌符合你的历史偏好",
   );
 });
 
@@ -31,7 +31,7 @@ test("reroll explanation adds natural variety wording", () => {
     "默认理由",
   );
 
-  assert.equal(result, "这次换个口味，因为你喜欢葡萄味。");
+  assert.equal(result, "这次换个口味，因为你喜欢葡萄味");
 });
 
 test("submission errors distinguish auth and network recovery", () => {

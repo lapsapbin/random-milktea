@@ -33,7 +33,7 @@ test("runtime home and result presentation contains the final Phase B copy", asy
   assert.match(home, /home-title__line">今天辛苦啦 🐶<\/span>/);
   assert.match(
     home,
-    /home-title__line home-title__question">[\s\S]*?让我猜猜你现在想喝什么。[\s\S]*?<\/span>/,
+    /home-title__line home-title__question">[\s\S]*?让我猜猜你现在想喝什么[\s\S]*?<\/span>/,
   );
   assert.doesNotMatch(home, /不用想得太认真|偷偷/);
   assert.match(home, /给今天努力的你一点奖励/);

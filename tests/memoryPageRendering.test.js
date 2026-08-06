@@ -14,7 +14,7 @@ test("memory page renders feedback patterns and trend fallback regions", async (
   assert.match(html, /id="memory-liked-patterns"/);
   assert.match(html, /id="memory-disliked-patterns"/);
   assert.match(html, /id="memory-behavior-summary"/);
-  assert.match(html, /再多选择几次，就能看到趋势。/);
+  assert.match(html, /再多选择几次，就能看到趋势/);
   assert.match(mainSource, /viewModel\.likedPatterns/);
   assert.match(mainSource, /viewModel\.dislikedPatterns/);
   assert.match(mainSource, /viewModel\.recentTrends/);

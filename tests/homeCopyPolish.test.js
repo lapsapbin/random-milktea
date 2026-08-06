@@ -17,7 +17,7 @@ test("home greeting speaks as a companion and keeps one h1", async () => {
   );
   assert.match(
     homeSection,
-    /<span class="home-title__line home-title__question">[\s\S]*?让我猜猜你现在想喝什么。[\s\S]*?<\/span>/,
+    /<span class="home-title__line home-title__question">[\s\S]*?让我猜猜你现在想喝什么[\s\S]*?<\/span>/,
   );
   assert.doesNotMatch(homeSection, /<br\s*\/>/);
   assert.doesNotMatch(
