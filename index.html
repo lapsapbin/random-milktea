@@ -399,10 +399,6 @@
           <h1 id="result-title" tabindex="-1">替你选好啦</h1>
         </div>
 
-        <p class="thinking" id="roll-status" role="status" aria-live="polite" hidden>
-          正在替你想……
-        </p>
-
         <p
           class="candidate-pool-notice"
           id="candidate-pool-notice"
@@ -411,20 +407,26 @@
           hidden
         ></p>
 
+        <p class="thinking" id="roll-status" role="status" aria-live="polite" hidden>
+          正在替你想……
+        </p>
+
         <article class="result-card" id="result-card">
-          <div class="result-card__top">
+          <p class="result-card__brand" id="result-brand">霸王茶姬</p>
+          <h2 id="result-name">伯牙绝弦</h2>
+          <div class="result-card__meta">
             <span class="result-card__emoji" id="result-emoji" aria-hidden="true">🧋</span>
             <span class="result-card__price" id="result-price">¥18</span>
           </div>
-          <p class="result-card__brand" id="result-brand">霸王茶姬</p>
-          <h2 id="result-name">伯牙绝弦</h2>
-          <div class="result-card__divider"></div>
-          <div class="recommendation-reason">
-            <p class="reason-label">为什么推荐它</p>
+          <section
+            class="recommendation-reason result-explanation"
+            aria-labelledby="result-explanation-label"
+          >
+            <p class="reason-label" id="result-explanation-label">为什么推荐它</p>
             <p class="result-card__reason" id="result-reason">
               今天需要一点甜甜的安慰，但又不会喝得太腻
             </p>
-          </div>
+          </section>
         </article>
 
         <article class="result-card" id="empty-result" hidden>
@@ -445,10 +447,12 @@
             hidden
           ></p>
           <button class="secondary-button" type="button" id="reroll-button">再 Roll 一次</button>
-          <button class="text-button" type="button" id="modify-button">修改条件</button>
-          <button class="text-button text-button--muted" type="button" id="cancel-button">
-            今天不喝了
-          </button>
+          <div class="result-quiet-actions">
+            <button class="text-button" type="button" id="modify-button">修改条件</button>
+            <button class="text-button text-button--muted" type="button" id="cancel-button">
+              今天不喝了
+            </button>
+          </div>
         </div>
       </section>
 
@@ -502,7 +506,9 @@
           ></p>
         </section>
 
-        <button class="primary-button" type="button" id="restart-button">重新选一次</button>
+        <button class="secondary-button confirmation-restart" type="button" id="restart-button">
+          重新选一次
+        </button>
       </section>
     </main>
 

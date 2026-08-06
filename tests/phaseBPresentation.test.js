@@ -25,10 +25,14 @@ test("runtime home and result presentation contains the final Phase B copy", asy
     html.match(
       /<section class="page" data-page="home"[\s\S]*?<\/section>/,
     )?.[0] ?? "";
-  const result =
-    html.match(
-      /<section class="page" data-page="result"[\s\S]*?<\/section>/,
-    )?.[0] ?? "";
+  const resultStart = html.indexOf(
+    '<section class="page" data-page="result"',
+  );
+  const confirmationStart = html.indexOf(
+    'data-page="confirmation"',
+    resultStart,
+  );
+  const result = html.slice(resultStart, confirmationStart);
 
   assert.match(home, /home-title__line">今天辛苦啦 🐶<\/span>/);
   assert.match(
