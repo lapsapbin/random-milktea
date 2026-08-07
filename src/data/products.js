@@ -22,8 +22,8 @@ const existingProducts = [
     baseWeight: 10,
     available: true,
     recommendationReasons: {
-      comfort: "今天需要一点甜甜的安慰，但又不会太腻。",
-      refreshing: "茉莉茶香轻松不厚重，适合想喝点清爽的今天。",
+      comfort: "茉莉茶香和乳香都在，整体柔和。",
+      refreshing: "茉莉茶香比较轻，乳香也更柔和。",
       default: "茶香柔和，适合想慢下来的一刻。",
     },
     vibe: ["gentle", "comfort", "refreshing"],
@@ -46,7 +46,7 @@ const existingProducts = [
     available: true,
     recommendationReasons: {
       comfort: "想喝一杯有分量的甜味时，黑糖和珍珠会很踏实。",
-      dessert: "今天想吃点甜的，又不想另外买蛋糕，可以选它。",
+      dessert: "黑糖、珍珠和牛乳让甜品感更足。",
       default: "黑糖香和软糯珍珠适合慢慢喝。",
     },
     vibe: ["warm", "reward", "comfort"],
@@ -69,7 +69,7 @@ const existingProducts = [
     available: true,
     recommendationReasons: {
       comfort: "奶香柔和，适合需要一点安稳感的时候。",
-      refreshing: "茉莉香比较轻，喝完不会觉得负担很重。",
+      refreshing: "茉莉香比较轻，奶香也更柔和。",
       default: "一杯清淡柔和的茉莉奶茶。",
     },
     vibe: ["gentle", "comfort", "refreshing"],
@@ -92,7 +92,7 @@ const existingProducts = [
     available: true,
     recommendationReasons: {
       comfort: "豆乳香很柔和，适合想喝点厚实口感的今天。",
-      dessert: "有一点像液体甜品，但茶味还能压住甜腻感。",
+      dessert: "豆乳和奶香让它更像一杯甜品饮。",
       default: "豆乳、奶香和乌龙茶味层次比较丰富。",
     },
     vibe: ["gentle", "reward", "comfort"],
@@ -114,8 +114,8 @@ const existingProducts = [
     baseWeight: 9,
     available: true,
     recommendationReasons: {
-      energy: "茶味清楚，适合下午需要稍微提提精神的时候。",
-      comfort: "熟悉的奶茶味道，不需要花力气适应。",
+      energy: "四季春茶香清楚，奶茶里也保留茶感。",
+      comfort: "熟悉的奶茶味道，茶香也比较清楚。",
       default: "简单耐喝的一杯经典奶茶。",
     },
     vibe: ["gentle", "focus", "comfort"],
@@ -160,8 +160,8 @@ const existingProducts = [
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      comfort: "软糯口感很有安慰感，适合有点饿的时候。",
-      dessert: "既能喝又能嚼，满足感比普通奶茶更强。",
+      comfort: "血糯米口感软糯，这杯会更有分量。",
+      dessert: "奶茶和血糯米都能喝到，也有咀嚼感。",
       default: "血糯米让这一杯更像一份轻甜品。",
     },
     vibe: ["warm", "comfort", "reward"],
@@ -206,9 +206,9 @@ const existingProducts = [
     baseWeight: 8,
     available: true,
     recommendationReasons: {
-      refreshing: "葡萄果香明显，适合想喝一杯冰凉果茶的时候。",
+      refreshing: "葡萄果香明显，茶感和轻乳酪也在。",
       dessert: "果肉和轻乳酪让它兼顾饮料与甜品的满足感。",
-      default: "有果肉可以慢慢嚼，喝起来不会太单调。",
+      default: "有果肉可以慢慢嚼，口感也更有层次。",
     },
     vibe: ["refreshing", "reward", "energy"],
     emoji: "🍇",
@@ -229,7 +229,7 @@ const existingProducts = [
     baseWeight: 8,
     available: true,
     recommendationReasons: {
-      energy: "明亮的橙香和茶感适合午后重新打起精神。",
+      energy: "橙香明亮，茶感也比较清楚。",
       refreshing: "果香清楚，口感轻快，适合天气热的时候。",
       default: "酸甜橙香让这一杯喝起来很利落。",
     },
@@ -252,8 +252,8 @@ const existingProducts = [
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      energy: "青提的酸甜和茉莉茶香能让注意力稍微回来一点。",
-      refreshing: "想喝果茶但不想太甜时，这杯比较轻盈。",
+      energy: "青提酸甜和茉莉茶香都很清楚。",
+      refreshing: "青提和茉莉都偏清爽，整体会轻盈一些。",
       default: "青提和茉莉都是清新的味道，组合很干净。",
     },
     vibe: ["refreshing", "energy", "gentle"],
@@ -297,9 +297,9 @@ const existingProducts = [
     baseWeight: 8,
     available: true,
     recommendationReasons: {
-      energy: "今天需要一点清醒又直接的能量。",
-      refreshing: "没有多余甜味，喝起来干净利落。",
-      default: "简单直接的一杯，适合快速进入状态。",
+      energy: "口感干净直接，咖啡感会更靠前。",
+      refreshing: "咖啡感清楚，整体干净利落。",
+      default: "简单直接，咖啡感会比较清楚。",
     },
     vibe: ["energy", "focus"],
     emoji: "☕️",
@@ -320,7 +320,7 @@ const existingProducts = [
     baseWeight: 8,
     available: true,
     recommendationReasons: {
-      energy: "需要咖啡提神，又不想喝得太苦时可以选它。",
+      energy: "咖啡感清楚，奶香让口感柔和一些。",
       comfort: "柔和奶香会让咖啡的锐利感变轻一些。",
       default: "咖啡感和奶香都比较平衡。",
     },
@@ -343,8 +343,8 @@ const existingProducts = [
     baseWeight: 6,
     available: true,
     recommendationReasons: {
-      energy: "咖啡感明确，适合需要认真进入工作状态的时候。",
-      default: "比普通拿铁更有咖啡存在感，但口感依然顺滑。",
+      energy: "浓缩咖啡存在感清楚，奶泡让口感更顺滑。",
+      default: "咖啡存在感更清楚，口感依然顺滑。",
     },
     vibe: ["energy", "focus", "warm"],
     emoji: "☕️",
@@ -365,7 +365,7 @@ const existingProducts = [
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      energy: "椰香让提神咖啡喝起来没有那么严肃。",
+      energy: "椰香让咖啡口感更轻松一些。",
       refreshing: "想喝咖啡又怕太厚重时，椰香会轻松一些。",
       default: "咖啡和椰香组合清爽，适合天气暖的时候。",
     },
@@ -388,7 +388,7 @@ const existingProducts = [
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      energy: "清晰茶香适合需要保持轻度清醒的时候。",
+      energy: "绿茶香气清楚，整体轻盈干净。",
       refreshing: "不想喝甜饮时，一杯纯茶会很干净。",
       default: "没有复杂配料，适合安静喝茶。",
     },
@@ -412,7 +412,7 @@ const existingProducts = [
     available: true,
     recommendationReasons: {
       refreshing: "花果香很轻，不想喝奶或太甜时很合适。",
-      default: "适合慢慢喝，也不会打断手上的事情。",
+      default: "花果香轻柔，适合慢慢喝。",
     },
     vibe: ["gentle", "refreshing", "focus"],
     emoji: "🍵",
@@ -434,7 +434,7 @@ const existingProducts = [
     available: true,
     recommendationReasons: {
       energy: "茶味轻但有咖啡因，适合不想喝咖啡的时候。",
-      refreshing: "茉莉香清淡，喝起来没有甜饮的负担。",
+      refreshing: "茉莉和绿茶香气都比较清淡。",
       default: "一杯简单清香的茉莉绿茶。",
     },
     vibe: ["refreshing", "gentle", "focus"],
@@ -456,8 +456,8 @@ const existingProducts = [
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      comfort: "温热芋泥和牛奶很柔和，适合需要安慰的时候。",
-      dessert: "绵密芋泥带来真正吃甜品一样的满足感。",
+      comfort: "绵密芋泥和牛奶口感柔和，甜品感更足。",
+      dessert: "绵密芋泥让它更像一杯甜品饮。",
       default: "芋泥口感浓厚，适合慢慢喝。",
     },
     vibe: ["warm", "comfort", "reward"],
@@ -637,8 +637,8 @@ const realProducts = [
     baseWeight: 8,
     available: true,
     recommendationReasons: {
-      refreshing: "桃子香和茶感都很清楚，符合想喝清爽果茶的时刻。",
-      default: "蜜桃风味柔和，四季春茶底让甜味更轻。",
+      refreshing: "桃子香和四季春茶感都很清楚，整体偏清爽。",
+      default: "蜜桃风味柔和，四季春茶感更靠前。",
     },
     vibe: ["refreshing", "gentle", "energy"],
     dairyLevel: 0,
@@ -689,7 +689,7 @@ const realProducts = [
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      refreshing: "喜欢柠檬和红茶的组合时，这杯很对路。",
+      refreshing: "柠檬酸香和红茶感都很清楚。",
       default: "香柠让红茶多一点明亮酸香。",
     },
     vibe: ["refreshing", "energy"],
@@ -794,7 +794,7 @@ const realProducts = [
     available: true,
     recommendationReasons: {
       comfort: "想吃芒果甜品时，它能提供比较直接的满足感。",
-      default: "芒果味明显，但乳制品构成仍需确认。",
+      default: "芒果风味会比较靠前，整体偏甜品感。",
     },
     vibe: ["reward", "comfort"],
     dairyLevel: 3,
@@ -900,7 +900,7 @@ const realProducts = [
     available: true,
     recommendationReasons: {
       refreshing: "想喝有果肉感的芒果饮品时，可以选它。",
-      default: "芒果风味明确，具体基底仍需按门店版本核实。",
+      default: "芒果果肉感会更明显，整体偏水果饮品。",
     },
     vibe: ["refreshing", "reward"],
     dairyLevel: 0,
@@ -926,7 +926,7 @@ const realProducts = [
     baseWeight: 8,
     available: true,
     recommendationReasons: {
-      refreshing: "青提清爽，玫瑰只增加一点轻柔香气。",
+      refreshing: "青提果香清爽，也带一点玫瑰香气。",
       default: "果香和花香都比较轻，适合不想喝浓饮的时候。",
     },
     vibe: ["refreshing", "gentle"],
@@ -953,7 +953,7 @@ const realProducts = [
     available: true,
     recommendationReasons: {
       refreshing: "葡萄果香明显，适合想喝有果肉感的饮品。",
-      default: "口感配料较多，但乳制品情况还需要核实。",
+      default: "葡萄风味和多肉口感都比较明显。",
     },
     vibe: ["refreshing", "reward"],
     dairyLevel: 0,
@@ -1140,7 +1140,7 @@ const realProducts = [
     available: true,
     recommendationReasons: {
       refreshing: "话梅和柠檬都偏酸香，适合想喝有存在感的清爽茶。",
-      default: "酸甜层次比普通柠檬茶更丰富。",
+      default: "话梅和柠檬让酸甜层次更丰富。",
     },
     vibe: ["refreshing", "energy"],
     dairyLevel: 0,
@@ -1191,7 +1191,7 @@ const realProducts = [
     baseWeight: 9,
     available: true,
     recommendationReasons: {
-      refreshing: "想喝茶感明显又不带奶的柠檬茶时，它很稳妥。",
+      refreshing: "茶感和柠檬酸香都很清楚，也不带奶感。",
       default: "清爽柠檬和茶感是这一杯的重点。",
     },
     vibe: ["refreshing", "energy"],
@@ -1269,7 +1269,7 @@ const realProducts = [
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      energy: "茶感更浓，适合需要提神又想喝柠檬茶的时候。",
+      energy: "茶感更浓，柠檬酸香也会比较靠前。",
       default: "比普通版本更偏茶感，仍然没有奶味。",
     },
     vibe: ["energy", "focus", "refreshing"],
@@ -1295,8 +1295,8 @@ const realProducts = [
     baseWeight: 8,
     available: true,
     recommendationReasons: {
-      energy: "浓茶感和柠檬酸香适合需要认真提神的时候。",
-      default: "鸭屎香茶味更突出，适合明确喜欢茶感的人。",
+      energy: "浓茶感和柠檬酸香都比较突出。",
+      default: "鸭屎香茶味更突出，柠檬酸香也很清楚。",
     },
     vibe: ["energy", "focus", "refreshing"],
     dairyLevel: 0,
@@ -1374,7 +1374,7 @@ const realProducts = [
     baseWeight: 2,
     available: true,
     recommendationReasons: {
-      comfort: "只有明确想喝浓郁甜品饮时，才更适合选它。",
+      comfort: "想喝浓郁甜品饮时，可以看看它。",
       default: "这杯配料感更足，整体也偏浓郁。",
     },
     vibe: ["reward", "comfort"],
@@ -1454,7 +1454,7 @@ const realProducts = [
     available: true,
     recommendationReasons: {
       refreshing: "想喝百香果又希望有一点配料口感时，可以选它。",
-      default: "果味和甜味比较明显，整体仍按水果饮品处理。",
+      default: "百香果酸甜更靠前，也带一点有料口感。",
     },
     vibe: ["refreshing", "reward"],
     dairyLevel: 1,
