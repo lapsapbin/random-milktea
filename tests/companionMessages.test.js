@@ -20,39 +20,39 @@ const expectedIdleMessages = [
   "不急不急",
   "今天想喝点什么呀",
   "你挑，小狗陪着",
-  "不想费脑子就随手 Roll 一杯吧",
+  "不想费脑子就交给小狗吧",
   "小狗先陪你逛一圈",
   "选不出来的话，小狗再陪你看看",
 ];
 
 const expectedThinkingMessages = [
-  "结果马上就来",
-  "等一下下就好",
-  "菜单正在翻页",
-  "再等一小会儿",
-  "小狗先在旁边等着",
-  "很快就能一起看啦",
-  "菜单还在翻页",
-  "结果出来就一起看看",
+  "小狗找找",
+  "等小狗一下下",
+  "我翻翻菜单哦",
+  "让我想想呀",
+  "小狗来挑一杯",
+  "我先帮你看一圈",
+  "我扒拉扒拉菜单",
+  "小狗先闻闻哪杯合适",
 ];
 
 const expectedResultReadyMessages = [
   "这杯怎么样呀",
-  "先一起看看这杯",
-  "看看这杯是什么味道",
-  "结果出来啦，先看看它",
-  "这杯已经在这里啦",
-  "先陪你看看这一杯",
-  "我们一起看看它",
+  "先看看这杯",
+  "小狗觉得这杯还不错",
+  "小狗先挑到它了",
+  "这杯被小狗发现啦",
+  "小狗先把这杯扒拉出来了",
+  "小狗刚刚多看了它一眼",
 ];
 
 const expectedLightTeasingMessages = [
-  "再看看这一杯",
-  "菜单又翻到一页啦",
-  "这一杯也在这里",
-  "先看看它写了什么",
-  "小狗陪你多看一眼",
-  "这杯看起来有点特别",
+  "小狗继续翻牌",
+  "小狗先闻到这杯啦",
+  "小狗翻到这一页啦",
+  "小狗先把它圈起来",
+  "这杯先被小狗盯上了",
+  "可疑，感觉会好喝",
 ];
 
 const expectedTimeMessages = {
@@ -74,7 +74,7 @@ const expectedTimeMessages = {
   ],
 };
 
-test("finalized idle, thinking, result-ready, and teasing pools are exact", () => {
+test("V0.5.1 approved Companion copy remains canonical", () => {
   assert.deepEqual(
     COMPANION_MESSAGES[COMPANION_STATES.IDLE],
     expectedIdleMessages,
