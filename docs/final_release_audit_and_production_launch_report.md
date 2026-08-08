@@ -25,7 +25,7 @@ V0.5.2 的应用代码、数据、推荐校准、Why Recommendation、生产 Sup
 | Production provider | Nginx static hosting (`nginx/1.26.3`) |
 | Supabase mode | Browser publishable key + Anonymous Authentication |
 | Required variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
-| Release commit | Created after this report; authoritative SHA is recorded in the release handoff |
+| Audited release package commit | `ec97fa6ed03674e59f809dae2f2a8c85a1e5455a` |
 
 At audit start the branch contained approved, uncommitted Copy Final, Initial Match Reason Library and Initial Match Copy Polish work. There were no staged files. The release commit packages those approved changes, their tests and reports together with the V0.5.2 release metadata.
 
@@ -308,7 +308,11 @@ No recommendation, product, UI, Companion, Memory, Feedback or database behavior
 
 ## 17. Release Commit
 
-The local release package is committed only after the final clean-dependency validation. Because a Git commit cannot embed its own SHA in its committed contents, the exact SHA is supplied in the final release handoff and `git log`. No `v0.5.2` tag is created while the production gate is blocked.
+The audited local release package commit is:
+
+`ec97fa6ed03674e59f809dae2f2a8c85a1e5455a`
+
+This report's SHA insertion is recorded in a subsequent docs-only attestation commit because a commit cannot embed its own SHA. The production deployment target remains the audited package commit above. No `v0.5.2` tag is created while the production gate is blocked.
 
 ## 18. Deployment
 
