@@ -2,9 +2,9 @@
 
 sipplz 是一个移动端优先的小狗陪伴型饮品选择助手。它帮助两位亲近的用户在不反复比较菜单的情况下挑一杯饮品，也把选择过程做成一份轻量的小礼物。
 
-当前发布候选：**V0.5.2 — Gift Polish**
+当前生产版本：**V0.5.2 — Gift Polish**
 
-当前线上生产静态文件已核验为稳定基线 **V0.5.1-rc.2**。V0.5.2 只有在最终 release gate、生产部署和 smoke test 全部完成后才会取代该基线。
+`sipplz.com` 已部署并公开验证 exact audited V0.5.2 build。V0.5.1-rc.2 继续保留为稳定静态回滚基线。
 
 [在线体验](https://sipplz.com) ·
 [V0.5.2 Release Notes](docs/v0.5.2-release-notes.md) ·
@@ -210,4 +210,4 @@ npm run preview
 
 ## 发布状态
 
-V0.5.2 已完成代码、推荐、Catalog、Supabase 与响应式浏览器审计。当前生产发布仍须取得现有 Nginx 主机访问权限，部署审计过的 release commit，并完成生产 smoke test；在此之前 `sipplz.com` 继续运行已核验的 V0.5.1-rc.2 回滚基线。
+V0.5.2 已完成代码、推荐、Catalog、Supabase、响应式浏览器与 public production smoke。生产部署使用 audited application commit `ec97fa6ed03674e59f809dae2f2a8c85a1e5455a` 的 clean build；详细部署证据、独立验证和回滚路径见 Final Release Audit。
