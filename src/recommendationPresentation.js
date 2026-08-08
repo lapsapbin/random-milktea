@@ -1,5 +1,13 @@
 function joinReasons(reasons) {
   if (reasons.length === 1) return reasons[0];
+
+  const flavorMatches = reasons.map((reason) =>
+    reason.match(/^这杯带一点(.+)味$/u),
+  );
+  if (flavorMatches.every(Boolean)) {
+    return `这杯里有${flavorMatches.map((match) => match[1]).join("和")}风味`;
+  }
+
   return reasons.join("，");
 }
 
@@ -7,22 +15,35 @@ function removeTerminalFullStop(value) {
   return `${value ?? ""}`.replace(/[。.]+$/u, "");
 }
 
-function joinRerollReason(reason) {
-  if (!reason) return "小狗又翻了一杯";
-  return `${reason.startsWith("小狗") ? "又翻了一杯" : "小狗又翻了一杯"}，${reason}`;
+export function buildRecommendationReasonList({
+  dynamicReasons = [],
+  memoryReasons = [],
+  initialMatchReason = "",
+} = {}) {
+  const rerollMarkers = dynamicReasons.filter(
+    (reason) => reason === "换个口味看看",
+  );
+  const productObservations = dynamicReasons.filter(
+    (reason) => reason !== "换个口味看看",
+  );
+  const [primaryMemoryReason, ...remainingMemoryReasons] = memoryReasons;
+
+  return [
+    ...rerollMarkers,
+    primaryMemoryReason,
+    initialMatchReason,
+    ...remainingMemoryReasons,
+    ...productObservations,
+  ].filter(Boolean);
 }
 
 export function formatRecommendationExplanation(explanation, fallbackReason) {
   const reasons = Array.isArray(explanation?.reasons)
     ? explanation.reasons.filter((reason) => reason !== "换个口味看看").slice(0, 2)
     : [];
-  const isReroll = explanation?.reasons?.includes("换个口味看看") ?? false;
-
   if (reasons.length === 0) {
-    const reason = removeTerminalFullStop(fallbackReason);
-    return isReroll ? joinRerollReason(reason) : reason;
+    return removeTerminalFullStop(fallbackReason);
   }
 
-  const reason = joinReasons(reasons);
-  return isReroll ? joinRerollReason(reason) : reason;
+  return joinReasons(reasons);
 }

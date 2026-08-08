@@ -44,7 +44,7 @@ test("registered static UI sentences and accessible labels omit terminal full st
     "还没有最近选择",
     "确认一杯之后，它会出现在这里",
     "没关系，也可以什么都不选",
-    "小狗正在认真挑这一杯",
+    "推荐理由会在结果出现后显示",
     "没有完全符合的选项",
   ];
   const accessibleCopy = [
@@ -152,7 +152,7 @@ test("companion, surprise, recommendation, and memory presentation copy follows 
 
   assert.equal(explanations[0], "这杯带一点桃子味");
   assert.equal(explanations[1], "默认理由");
-  assert.equal(explanations[2], "小狗又翻了一杯，默认理由");
+  assert.equal(explanations[2], "默认理由");
 });
 
 test("punctuation presentation leaves product names, versions, decimals, and URLs intact", async () => {
@@ -164,7 +164,7 @@ test("punctuation presentation leaves product names, versions, decimals, and URL
 
   assert.equal(middleDotProduct?.name, "爆打十五次·奇兰柠檬茶");
   assert.equal(decimalProduct?.price, 9.9);
-  assert.equal(packageJson.version, "0.5.1-rc.2");
+  assert.equal(packageJson.version, "0.5.2");
   assert.equal(
     formatRecommendationExplanation({ reasons: [] }, "https://sipplz.com"),
     "https://sipplz.com",

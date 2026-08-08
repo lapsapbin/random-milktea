@@ -5,13 +5,13 @@ import { createDiagnosticsSnapshot } from "../src/diagnostics.js";
 import { formatRecommendationExplanation } from "../src/recommendationPresentation.js";
 import { getSubmissionErrorMessage } from "../src/submissionFeedback.js";
 
-test("recommendation explanation keeps the first two companion reasons", () => {
+test("recommendation explanation keeps the first two evidence reasons", () => {
   const result = formatRecommendationExplanation(
     {
       reasons: [
         "这杯带一点桃子味",
-        "今天可以看看清爽果茶",
-        "小狗还留意到茶感",
+        "这杯偏果茶一点",
+        "这杯的茶感更明显",
       ],
     },
     "默认理由",
@@ -19,11 +19,11 @@ test("recommendation explanation keeps the first two companion reasons", () => {
 
   assert.equal(
     result,
-    "这杯带一点桃子味，今天可以看看清爽果茶",
+    "这杯带一点桃子味，这杯偏果茶一点",
   );
 });
 
-test("reroll explanation adds natural variety wording", () => {
+test("reroll explanation keeps product evidence without an action prefix", () => {
   const result = formatRecommendationExplanation(
     {
       reasons: ["换个口味看看", "这杯带一点葡萄味"],
@@ -31,7 +31,7 @@ test("reroll explanation adds natural variety wording", () => {
     "默认理由",
   );
 
-  assert.equal(result, "小狗又翻了一杯，这杯带一点葡萄味");
+  assert.equal(result, "这杯带一点葡萄味");
 });
 
 test("submission errors distinguish auth and network recovery", () => {

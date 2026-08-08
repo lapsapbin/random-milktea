@@ -22,7 +22,10 @@ import {
   buildSelectionPayload,
   submitSelection,
 } from "./services/selectionService.js";
-import { formatRecommendationExplanation } from "./recommendationPresentation.js";
+import {
+  buildRecommendationReasonList,
+  formatRecommendationExplanation,
+} from "./recommendationPresentation.js";
 import { getSubmissionErrorMessage } from "./submissionFeedback.js";
 import { installDiagnostics } from "./diagnostics.js";
 import {
@@ -53,6 +56,7 @@ import {
   getHomeSelectionState,
   scopeProductsForHomeSelection,
 } from "./homeSelectionAdapter.js";
+import { getInitialMatchReason } from "./initialMatchReason.js";
 import { initializeFirstVisitSurprise } from "./surprise/firstVisitSurprise.js";
 import {
   CANDIDATE_POOL_STATUSES,
@@ -499,18 +503,17 @@ function renderResult(product, resolvedSeedPreference) {
       rollCount: appState.rollCount,
     },
   );
+  const initialMatchReason = getInitialMatchReason(product, {
+    selectionMode: appState.selectionMode,
+    selectedGoal: appState.selectedGoal,
+    selectedBrand: appState.selectedBrand,
+  });
   const memoryReasons = product.memoryInfluence?.reasons ?? [];
-  const rerollReasons = explanation.reasons.filter(
-    (reason) => reason === "换个口味看看",
-  );
-  const regularReasons = explanation.reasons.filter(
-    (reason) => reason !== "换个口味看看",
-  );
-  explanation.reasons = [
-    ...rerollReasons,
-    ...memoryReasons,
-    ...regularReasons,
-  ];
+  explanation.reasons = buildRecommendationReasonList({
+    dynamicReasons: explanation.reasons,
+    memoryReasons,
+    initialMatchReason,
+  });
   resultFields.reason.textContent = formatRecommendationExplanation(
     explanation,
     getRecommendationReason(product, appState.selectedGoal),

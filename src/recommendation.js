@@ -216,12 +216,21 @@ const categoryLabels = {
   cake: "蛋糕",
 };
 
+const categoryReasonTemplates = {
+  "fruit-tea": "这杯偏果茶一点",
+  "pure-tea": "这杯偏纯茶",
+  "dessert-drink": "这杯甜品感会明显一些",
+  "milk-tea": "这杯偏奶茶一点",
+  coffee: "这杯偏咖啡一点",
+  cake: "这份整体偏甜品感",
+};
+
 const tagReasonTemplates = {
   fruit: "这杯的果味更亮一点",
   refreshing: "这杯走清爽方向",
   "tea-forward": "这杯的茶感更明显",
   light: "整体会轻盈一点",
-  citrus: "柑橘酸香会更醒一点",
+  citrus: "柑橘酸香会更明显一点",
   peach: "桃子风味会更靠前",
 };
 
@@ -262,7 +271,7 @@ export function explainRecommendation(product, preference, context = {}) {
   );
   if (categoryScore > 0) {
     reasons.push(
-      `今天可以看看${categoryLabels[product.category] ?? product.category}`,
+      categoryReasonTemplates[product.category] ?? "这杯整体方向很明确",
     );
     addUnique(matchedFeatures, product.category);
   } else if (categoryScore < 0) {
@@ -274,7 +283,8 @@ export function explainRecommendation(product, preference, context = {}) {
   for (const tag of product?.tags ?? []) {
     const score = getFinitePreferenceValue(preference?.tagPreference, tag);
     if (score > 0) {
-      reasons.push(tagReasonTemplates[tag] ?? "这杯还有点不一样");
+      const reason = tagReasonTemplates[tag];
+      if (reason) addUnique(reasons, reason);
       addUnique(matchedFeatures, tag);
     } else if (score < 0) {
       penalties.push(tagPenaltyLabels[tag] ?? `${tag}会降低推荐优先级`);
@@ -286,7 +296,6 @@ export function explainRecommendation(product, preference, context = {}) {
     product?.brand,
   );
   if (brandScore > 0) {
-    reasons.push(`小狗在${product.brand}先翻到这杯`);
     addUnique(matchedFeatures, product.brand);
   } else if (brandScore < 0) {
     penalties.push(`${product.brand}不是你的优先品牌`);

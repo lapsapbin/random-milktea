@@ -11,6 +11,7 @@ import {
   getRecommendationReason,
 } from "../src/recommendation.js";
 import { formatRecommendationExplanation } from "../src/recommendationPresentation.js";
+import { getInitialMatchReason } from "../src/initialMatchReason.js";
 import { adjustProductsWithMemory } from "../src/services/memoryAdapter.js";
 
 function findProduct(id) {
@@ -25,36 +26,44 @@ test("cold-start flavor, category, tags, and brand avoid preference overclaims",
 
   assert.equal(explanation.reasons[0], "这杯带一点桃子味");
   assert.equal(explanation.reasons[1], "这杯带一点柠檬味");
-  assert.ok(explanation.reasons.includes("今天可以看看清爽果茶"));
+  assert.ok(explanation.reasons.includes("这杯偏果茶一点"));
   assert.ok(explanation.reasons.includes("这杯的果味更亮一点"));
-  assert.ok(explanation.reasons.includes("小狗在LINLEE邻里先翻到这杯"));
+  assert.ok(explanation.matchedFeatures.includes("LINLEE邻里"));
+  assert.doesNotMatch(explanation.reasons.join(" "), /菜单|小狗/);
   assert.doesNotMatch(
     explanation.reasons.join(" "),
     /你喜欢|你偏好|符合你的偏好|品牌偏好/,
   );
 });
 
-test("Wake Starbucks and Fresh Mixue remain intuition, not brand preference", () => {
+test("Wake Starbucks and Fresh Mixue use current-intent Initial Match copy", () => {
   const cases = [
     [
       HOME_SELECTION_MODES.GOAL_ENERGY,
       "starbucks-americano",
-      "小狗在星巴克先翻到这杯",
+      "energy",
+      "想找点精神的，这杯咖啡感会更明显",
     ],
     [
       HOME_SELECTION_MODES.GOAL_REFRESHING,
       "mixue-fresh-lemonade",
-      "小狗在蜜雪冰城先翻到这杯",
+      "refreshing",
+      "想清爽一点的，这杯柠檬酸香会更明显",
     ],
   ];
 
-  for (const [selectionMode, productId, expected] of cases) {
+  for (const [selectionMode, productId, selectedGoal, expected] of cases) {
+    const product = findProduct(productId);
     const explanation = explainRecommendation(
-      findProduct(productId),
+      product,
       resolveSeedPreferenceForSelectionMode({ selectionMode }),
     );
-    assert.deepEqual(explanation.reasons, [expected]);
-    assert.doesNotMatch(explanation.reasons.join(" "), /品牌偏好|你喜欢/);
+    assert.equal(
+      getInitialMatchReason(product, { selectionMode, selectedGoal }),
+      expected,
+    );
+    assert.deepEqual(explanation.reasons, []);
+    assert.doesNotMatch(expected, /品牌偏好|你喜欢|菜单|刚刚/);
   }
 });
 
@@ -92,8 +101,8 @@ test("unknown positive tags use a safe sentence without exposing the raw key", (
     tagPreference: { "internal-secret-tag": 1 },
   });
 
-  assert.deepEqual(explanation.reasons, ["这杯还有点不一样"]);
-  assert.doesNotMatch(explanation.reasons[0], /internal-secret-tag/);
+  assert.deepEqual(explanation.reasons, []);
+  assert.deepEqual(explanation.matchedFeatures, ["internal-secret-tag"]);
 });
 
 test("formatter preserves priority, shows at most two reasons, and joins rerolls naturally", () => {
@@ -108,21 +117,21 @@ test("formatter preserves priority, shows at most two reasons, and joins rerolls
       { reasons: ["换个口味看看", ...reasons] },
       "默认理由。",
     ),
-    "小狗又翻了一杯，第一条，第二条",
+    "第一条，第二条",
   );
   assert.equal(
     formatRecommendationExplanation(
       { reasons: ["换个口味看看"] },
       "默认理由。",
     ),
-    "小狗又翻了一杯，默认理由",
+    "默认理由",
   );
   assert.equal(
     formatRecommendationExplanation(
       { reasons: ["换个口味看看"] },
-      "小狗先在星巴克看到这杯。",
+      "这杯偏咖啡一点",
     ),
-    "又翻了一杯，小狗先在星巴克看到这杯",
+    "这杯偏咖啡一点",
   );
   assert.doesNotMatch(
     formatRecommendationExplanation(
@@ -133,7 +142,7 @@ test("formatter preserves priority, shows at most two reasons, and joins rerolls
   );
 });
 
-test("generator reason order stays flavor, category, tags, then brand", () => {
+test("generator reason order stays flavor, category, then tags while brand remains matched evidence", () => {
   const explanation = explainRecommendation(
     findProduct("linlee-white-peach-oolong-lemon-tea"),
     userPreference,
@@ -142,11 +151,12 @@ test("generator reason order stays flavor, category, tags, then brand", () => {
   assert.deepEqual(explanation.reasons.slice(0, 5), [
     "这杯带一点桃子味",
     "这杯带一点柠檬味",
-    "今天可以看看清爽果茶",
+    "这杯偏果茶一点",
     "这杯的果味更亮一点",
     "这杯走清爽方向",
   ]);
-  assert.equal(explanation.reasons.at(-1), "小狗在LINLEE邻里先翻到这杯");
+  assert.ok(explanation.matchedFeatures.includes("LINLEE邻里"));
+  assert.doesNotMatch(explanation.reasons.join(" "), /菜单|小狗/);
 });
 
 test("four-store and Starbucks generic fallbacks stay evidence-safe", () => {
@@ -155,11 +165,11 @@ test("four-store and Starbucks generic fallbacks stay evidence-safe", () => {
 
   assert.equal(
     getRecommendationReason(fourStore, null),
-    `小狗先在${fourStore.brand}看到这杯。`,
+    "这杯偏奶茶一点",
   );
   assert.equal(
     getRecommendationReason(starbucks, null),
-    `小狗先在${starbucks.brand}看到这杯。`,
+    "这杯偏咖啡一点",
   );
   assert.doesNotMatch(
     `${getRecommendationReason(fourStore, null)} ${getRecommendationReason(starbucks, null)}`,

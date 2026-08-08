@@ -2,13 +2,13 @@
 
 sipplz 是一个移动端优先的小狗陪伴型饮品选择助手。它帮助两位亲近的用户在不反复比较菜单的情况下挑一杯饮品，也把选择过程做成一份轻量的小礼物。
 
-当前发布候选：**V0.5.1-rc.2 — Surprise Edition**
+当前发布候选：**V0.5.2 — Gift Polish**
 
-线上生产版本需在本次 RC 合并和部署验收后确认；本仓库不会仅凭 tag 或文档推断线上静态文件版本。
+当前线上生产静态文件已核验为稳定基线 **V0.5.1-rc.2**。V0.5.2 只有在最终 release gate、生产部署和 smoke test 全部完成后才会取代该基线。
 
 [在线体验](https://sipplz.com) ·
-[RC Release Notes](docs/v0.5.1-rc.2-release-notes.md) ·
-[RC Release Checklist](docs/v0.5.1-rc.2-release-checklist.md) ·
+[V0.5.2 Release Notes](docs/v0.5.2-release-notes.md) ·
+[Final Release Audit](docs/final_release_audit_and_production_launch_report.md) ·
 [Changelog](CHANGELOG.md)
 
 ## 产品定位
@@ -108,7 +108,7 @@ Companion 保持以下 presentation states：
 - RLS 限制用户只能访问自己的记录；
 - Supabase 不可用时，本地选择流程仍能工作，云端操作显示安全 fallback。
 
-V0.5.1 没有新增数据库 migration，不改变现有 selection history 或 feedback 数据。
+V0.5.2 没有新增数据库 migration，不改变现有 selection history 或 feedback 数据。
 
 ## 技术栈
 
@@ -172,7 +172,7 @@ supabase/migrations/create_selections_table.sql
 supabase/migrations/20260727_create_personal_memory.sql
 ```
 
-它们覆盖 selections、user_preferences、selection_feedback 和对应 RLS。V0.5.1 不需要新 migration。
+它们覆盖 selections、user_preferences、selection_feedback 和对应 RLS。V0.5.2 不需要新 migration。
 
 ## 测试与诊断
 
@@ -205,9 +205,9 @@ npm run preview
 - 仍有大量 caffeine / dairy metadata 为 unknown，严格限制下候选池会明显缩小；
 - Personal Memory 使用显式偏好和简单历史，不是机器学习；
 - 匿名 session 会随浏览器数据清除而变化；
-- 自动化测试覆盖核心逻辑，但生产 Supabase、移动 Safari 和真实 Nginx 路径必须在部署阶段单独验收；
-- 仓库已有一个指向较早内容的 `v0.5.1-rc.1` tag；该历史 tag 保持不变，当前候选改用 `v0.5.1-rc.2` 作为未来 tag 名称。
+- 自动化测试覆盖核心逻辑，生产 Supabase 已完成隔离验证；真实 iPhone Safari 与 Nginx 发布路径仍是部署阶段的独立 gate；
+- 仓库已有指向较早内容的 `v0.5.1-rc.1` 历史 tag；它保持不变，当前稳定回滚 tag 为 `v0.5.1-rc.2`。
 
-## 下一步
+## 发布状态
 
-V0.5.1-rc.2 通过代码审阅、生产环境变量确认、移动设备验收和部署 smoke 后，才进入正式 V0.5.1 发布决策。
+V0.5.2 已完成代码、推荐、Catalog、Supabase 与响应式浏览器审计。当前生产发布仍须取得现有 Nginx 主机访问权限，部署审计过的 release commit，并完成生产 smoke test；在此之前 `sipplz.com` 继续运行已核验的 V0.5.1-rc.2 回滚基线。

@@ -72,14 +72,28 @@ test("Copy-B2 keeps 215 products and the exact recommendation reason key structu
   );
 });
 
-test("generic Companion-action fallbacks remain exact and evidence-safe", () => {
+test("generic category observations remain exact and evidence-safe", () => {
+  const safeGenericReasons = new Set([
+    "这杯偏果茶一点",
+    "这杯偏纯茶",
+    "这杯偏奶茶一点",
+    "这杯甜品感会明显一些",
+    "这杯偏咖啡一点",
+  ]);
   const genericEntries = allReasonEntries().filter(({ reason }) =>
-    reason.startsWith("小狗先在"),
+    safeGenericReasons.has(reason),
   );
 
   assert.equal(genericEntries.length, 155);
   for (const { product, reason } of genericEntries) {
-    assert.equal(reason, `小狗先在${product.brand}看到这杯。`);
+    const expected = {
+      "fruit-tea": "这杯偏果茶一点",
+      "pure-tea": "这杯偏纯茶",
+      "milk-tea": "这杯偏奶茶一点",
+      "dessert-drink": "这杯甜品感会明显一些",
+      coffee: "这杯偏咖啡一点",
+    }[product.category];
+    assert.equal(reason, expected);
     assert.doesNotMatch(reason, /配方|奶感|甜度|健康|偏好|模型|概率/);
   }
 });
@@ -190,7 +204,7 @@ test("Copy-B1 dynamic explanation tone and priority do not regress", () => {
   assert.deepEqual(explanation.reasons.slice(0, 5), [
     "这杯带一点桃子味",
     "这杯带一点柠檬味",
-    "今天可以看看清爽果茶",
+    "这杯偏果茶一点",
     "这杯的果味更亮一点",
     "这杯走清爽方向",
   ]);
