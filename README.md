@@ -4,7 +4,7 @@ sipplz 是一个移动端优先的小狗陪伴型饮品选择助手。它帮助�
 
 当前版本：**V0.5.3 — Companion Voice Hotfix**
 
-`sipplz.com` 的部署状态见 V0.5.3 release report；V0.5.2 静态构建继续保留为稳定回滚基线。
+`sipplz.com` 当前运行已验证的 V0.5.3 production build；V0.5.2 继续保留为回滚基线，详见 [V0.5.3 Release Report](docs/v0.5.3_companion_voice_hotfix_release_report.md)。
 
 [在线体验](https://sipplz.com) ·
 [V0.5.3 Release Notes](docs/v0.5.3-release-notes.md) ·
