@@ -7,6 +7,14 @@
 
 暂无待发布变更。
 
+## [0.5.3] - 2026-08-09
+
+### Fixed
+
+- restored the previously Fairy-approved Chihuahua Companion dynamic copy for IDLE, THINKING, RESULT_READY and Light Teasing；
+- restored playful dog-action language accidentally flattened during V0.5.2 Copy Final；
+- Recommendation Engine、Why Recommendation、Memory 与 Feedback behavior unchanged。
+
 ## [0.5.2] - 2026-08-09
 
 ### Added

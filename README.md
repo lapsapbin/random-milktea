@@ -2,12 +2,12 @@
 
 sipplz 是一个移动端优先的小狗陪伴型饮品选择助手。它帮助两位亲近的用户在不反复比较菜单的情况下挑一杯饮品，也把选择过程做成一份轻量的小礼物。
 
-当前生产版本：**V0.5.2 — Gift Polish**
+当前版本：**V0.5.3 — Companion Voice Hotfix**
 
-`sipplz.com` 已部署并公开验证 exact audited V0.5.2 build。V0.5.1-rc.2 继续保留为稳定静态回滚基线。
+`sipplz.com` 的部署状态见 V0.5.3 release report；V0.5.2 静态构建继续保留为稳定回滚基线。
 
 [在线体验](https://sipplz.com) ·
-[V0.5.2 Release Notes](docs/v0.5.2-release-notes.md) ·
+[V0.5.3 Release Notes](docs/v0.5.3-release-notes.md) ·
 [Final Release Audit](docs/final_release_audit_and_production_launch_report.md) ·
 [Changelog](CHANGELOG.md)
 

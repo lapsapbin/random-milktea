@@ -29,7 +29,7 @@ import {
 import { adjustProductsWithMemory } from "../src/services/memoryAdapter.js";
 
 const COMPANION_MESSAGES_BASELINE_SHA256 =
-  "c87ec9c221dc36febd9ec45776bf0b9683ac43f675bab81a5193f9fe91d0c004";
+  "89d3dfe09b65a0acf3eea3f614146c5011879955494d909e050caebca627fc87";
 const MENU_BROWSING_PATTERN = /小狗.*(?:菜单|翻到|翻了一杯)|先看看这杯/u;
 const ALGORITHM_REPORT_PATTERN =
   /根据你的选择|根据你的偏好|系统判断|算法认为|权重更高|匹配度|当前 seed|当前 goal|category match|flavor score|recommendation score/u;

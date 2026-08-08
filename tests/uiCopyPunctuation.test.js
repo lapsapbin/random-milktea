@@ -164,7 +164,7 @@ test("punctuation presentation leaves product names, versions, decimals, and URL
 
   assert.equal(middleDotProduct?.name, "爆打十五次·奇兰柠檬茶");
   assert.equal(decimalProduct?.price, 9.9);
-  assert.equal(packageJson.version, "0.5.2");
+  assert.equal(packageJson.version, "0.5.3");
   assert.equal(
     formatRecommendationExplanation({ reasons: [] }, "https://sipplz.com"),
     "https://sipplz.com",

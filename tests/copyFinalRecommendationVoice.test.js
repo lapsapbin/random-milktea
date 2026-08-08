@@ -171,14 +171,18 @@ test("reroll keeps recommendation evidence and adds no Companion action", () => 
   );
 });
 
-test("Companion presentation pools never claim recommendation ownership", () => {
+test("Companion ownership stays architectural while approved stage actions remain", async () => {
   const messages = Object.values(COMPANION_MESSAGES).flat();
-  const forbidden =
-    /交给小狗|小狗.{0,6}(选|挑|决定|觉得你|认为你|应该喝|最适合)|帮你挑|替你选|给你选/u;
+  const companionSource = await readFile(
+    new URL("../src/companion/companionMessages.js", import.meta.url),
+    "utf8",
+  );
 
-  for (const message of messages) {
-    assert.doesNotMatch(message, forbidden, message);
-  }
+  assert.doesNotMatch(companionSource, /from ["'][^"']*recommendation/u);
+  assert.doesNotMatch(companionSource, /from ["'][^"']*services\//u);
+  assert.ok(messages.includes("小狗来挑一杯"));
+  assert.ok(messages.includes("小狗先挑到它了"));
+  assert.ok(messages.includes("小狗觉得这杯还不错"));
 });
 
 test("safe initial fallback stays neutral before evidence exists", async () => {

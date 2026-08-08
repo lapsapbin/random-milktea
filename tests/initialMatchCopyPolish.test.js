@@ -16,7 +16,7 @@ import {
 import { explainRecommendation } from "../src/recommendation.js";
 
 const COMPANION_MESSAGES_BASELINE_SHA256 =
-  "c87ec9c221dc36febd9ec45776bf0b9683ac43f675bab81a5193f9fe91d0c004";
+  "89d3dfe09b65a0acf3eea3f614146c5011879955494d909e050caebca627fc87";
 
 function findProduct(id) {
   const product = products.find((candidate) => candidate.id === id);
