@@ -7,6 +7,36 @@
 
 暂无待发布变更。
 
+## [0.5.2] - 2026-08-09
+
+### Added
+
+- 首页、选择页、结果页和确认页共用的暖奶油色 design token 与响应式视觉 contract；
+- 基于本轮可见用户 intent 与实际商品证据的 Initial Match explanation layer；
+- Why Recommendation 的证据、真实性、句末标点与 Companion ownership 回归测试；
+- 六个 viewport 的页面结构、overflow、focus 与 reduced-motion QA 记录。
+
+### Changed
+
+- 首页、品牌、限制条件、结果、确认和反馈表面统一为安静、克制的礼物体验；
+- Why Recommendation 最多展示两条理由，并区分 Initial Match、Product Observation、显式 Memory 与行为历史；
+- Catalog recommendation reason 移除算法化、核验备注、价格承诺和无依据场景推断；
+- Chihuahua Companion 文案保持 presentation-only，不再暗示替用户或算法做决定；
+- package version 更新为 `0.5.2`。
+
+### Security
+
+- 生产 Supabase 使用新的 disposable anonymous identity 完成 selection、Memory、Feedback 与跨用户 RLS 隔离验证；
+- 浏览器构建只包含公开的 Supabase publishable 配置，未发现 service-role、数据库密码或管理凭据；
+- 无 schema migration，无 destructive database change。
+
+### Compatibility
+
+- Catalog 仍为 215 项，其中 available 210、pending 5；
+- Recommendation candidate filtering、权重、weighted random、exploration、reroll penalty 与 Dog Favorites 概率不变；
+- approved calibration 保持 Wake Starbucks 47.31%、Fresh Mixue 12.04%、Comfort Starbucks 30.94%、Dog Favorites 1/11；
+- V0.5.1-rc.2 commit `a59e84e4c77d709e6d7e883f67f7f93abcf95231` 继续作为稳定回滚基线。
+
 ## [0.5.1-rc.2] - 2026-07-31
 
 ### Added

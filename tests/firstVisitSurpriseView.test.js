@@ -55,14 +55,19 @@ class FakeElement {
 
 function createFakeDocument() {
   const homePage = new FakeElement("section");
+  const homeCompanion = new FakeElement("aside");
   const homeEntries = new FakeElement("div");
   const homeEntry = new FakeElement("button");
   homeEntries.children.push(homeEntry);
-  homePage.children.push(homeEntries);
-  homePage.querySelector = (selector) =>
-    selector === ".home-choice-grid" ? homeEntries : null;
+  homePage.children.push(homeCompanion, homeEntries);
+  homePage.querySelector = (selector) => {
+    if (selector === '[data-companion="home"]') return homeCompanion;
+    if (selector === ".home-choice-grid") return homeEntries;
+    return null;
+  };
 
   return {
+    homeCompanion,
     homeEntries,
     homeEntry,
     homePage,
@@ -78,7 +83,12 @@ function createFakeDocument() {
 }
 
 test("view renders a non-modal inline gift card with the required copy", () => {
-  const { documentRef, homeEntries, homePage } = createFakeDocument();
+  const {
+    documentRef,
+    homeCompanion,
+    homeEntries,
+    homePage,
+  } = createFakeDocument();
   const view = createFirstVisitSurpriseView({ documentRef });
 
   assert.equal(view.render(), true);
@@ -88,7 +98,8 @@ test("view renders a non-modal inline gift card with the required copy", () => {
   const [title, message] = copy.children;
 
   assert.equal(homePage.children[0], card);
-  assert.equal(homePage.children[1], homeEntries);
+  assert.equal(homePage.children[1], homeCompanion);
+  assert.equal(homePage.children[2], homeEntries);
   assert.equal(card.tagName, "aside");
   assert.equal(card.hidden, false);
   assert.equal(card.getAttribute("role"), null);

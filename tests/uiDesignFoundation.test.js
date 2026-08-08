@@ -55,7 +55,7 @@ test("shared styles consume tokens for the three Phase 1 surfaces", async () => 
   ]);
 
   assert.match(styles, /^@import "\.\/design-tokens\.css";/);
-  assert.match(styles, /\.page\[data-page="home"\]/);
+  assert.match(styles, /\.home-title\s*\{/);
   assert.match(styles, /\.result-card\s*\{/);
   assert.match(styles, /\.memory-section\s*\{/);
 

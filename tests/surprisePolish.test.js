@@ -22,7 +22,7 @@ test("result-ready and celebrating moments use distinct warm presentation", () =
 
   assert.equal(resultReady.state, COMPANION_STATES.RESULT_READY);
   assert.equal(celebrating.state, COMPANION_STATES.CELEBRATING);
-  assert.match(resultReady.message, /怎么样|看看|还不错|挑到|发现/);
+  assert.match(resultReady.message, /怎么样|看看|菜单|这里/);
   assert.match(celebrating.message, /选好啦|好耶|轻松|期待/);
   assert.notEqual(resultReady.message, celebrating.message);
   assert.doesNotMatch(
@@ -106,6 +106,6 @@ test("result moment styling is state-scoped and token based", async () => {
   );
   assert.match(
     styles,
-    /\.home-choice--puppy-favorite\s*\{[\s\S]*var\(--color-canvas-warm\)/,
+    /\.home-choice--puppy-favorite\s*\{[\s\S]*?background: var\(--color-surface-2\)/,
   );
 });

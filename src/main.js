@@ -22,7 +22,10 @@ import {
   buildSelectionPayload,
   submitSelection,
 } from "./services/selectionService.js";
-import { formatRecommendationExplanation } from "./recommendationPresentation.js";
+import {
+  buildRecommendationReasonList,
+  formatRecommendationExplanation,
+} from "./recommendationPresentation.js";
 import { getSubmissionErrorMessage } from "./submissionFeedback.js";
 import { installDiagnostics } from "./diagnostics.js";
 import {
@@ -53,6 +56,7 @@ import {
   getHomeSelectionState,
   scopeProductsForHomeSelection,
 } from "./homeSelectionAdapter.js";
+import { getInitialMatchReason } from "./initialMatchReason.js";
 import { initializeFirstVisitSurprise } from "./surprise/firstVisitSurprise.js";
 import {
   CANDIDATE_POOL_STATUSES,
@@ -261,7 +265,7 @@ async function refreshPersonalMemory() {
   if (!appState.auth.userId) {
     renderMemoryViewFeedback(
       "error",
-      "云端身份暂时不可用，当前展示本地已加载的内容。",
+      "云端身份暂时不可用，当前展示本地已加载的内容",
     );
     return;
   }
@@ -311,7 +315,7 @@ async function refreshPersonalMemory() {
     );
     renderMemoryViewFeedback(
       "error",
-      "暂时无法更新全部内容，已展示目前保存的记忆。",
+      "暂时无法更新全部内容，已展示目前保存的记忆",
     );
   } else {
     appState.memory.error = null;
@@ -499,18 +503,17 @@ function renderResult(product, resolvedSeedPreference) {
       rollCount: appState.rollCount,
     },
   );
+  const initialMatchReason = getInitialMatchReason(product, {
+    selectionMode: appState.selectionMode,
+    selectedGoal: appState.selectedGoal,
+    selectedBrand: appState.selectedBrand,
+  });
   const memoryReasons = product.memoryInfluence?.reasons ?? [];
-  const rerollReasons = explanation.reasons.filter(
-    (reason) => reason === "换个口味看看",
-  );
-  const regularReasons = explanation.reasons.filter(
-    (reason) => reason !== "换个口味看看",
-  );
-  explanation.reasons = [
-    ...rerollReasons,
-    ...memoryReasons,
-    ...regularReasons,
-  ];
+  explanation.reasons = buildRecommendationReasonList({
+    dynamicReasons: explanation.reasons,
+    memoryReasons,
+    initialMatchReason,
+  });
   resultFields.reason.textContent = formatRecommendationExplanation(
     explanation,
     getRecommendationReason(product, appState.selectedGoal),
@@ -719,7 +722,7 @@ onboardingForm.addEventListener("submit", async (event) => {
     onboardingDraft.markSaved();
     renderMemoryPrompt(false);
     renderOnboardingFeedback("saved");
-    memoryHomeStatus.textContent = "口味已经记住啦，今天仍按原来的方式帮你选。";
+    memoryHomeStatus.textContent = "口味已经记住啦，今天仍按原来的方式帮你选";
     memoryHomeStatus.hidden = false;
     showPage("home");
   } catch (error) {
@@ -728,7 +731,7 @@ onboardingForm.addEventListener("submit", async (event) => {
     console.error("Personal memory save failed:", error);
     renderOnboardingFeedback(
       "error",
-      "这次没有保存成功，请稍后再试；也可以先跳过继续使用。",
+      "这次没有保存成功，请稍后再试；也可以先跳过继续使用",
     );
   }
 });
@@ -839,7 +842,7 @@ feedbackButtons.forEach((button) => {
       renderFeedbackState(
         "success",
         feedback.sentiment,
-        "记下啦，谢谢你的反馈。",
+        "记下啦，谢谢你的反馈",
       );
     } catch (error) {
       appState.feedback.status = "error";
@@ -848,7 +851,7 @@ feedbackButtons.forEach((button) => {
       renderFeedbackState(
         "error",
         appState.feedback.sentiment,
-        "这次反馈没有保存成功，请稍后再试。",
+        "这次反馈没有保存成功，请稍后再试",
       );
       console.error("Feedback submission failed:", error);
     }

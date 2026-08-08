@@ -5,13 +5,13 @@ import { createDiagnosticsSnapshot } from "../src/diagnostics.js";
 import { formatRecommendationExplanation } from "../src/recommendationPresentation.js";
 import { getSubmissionErrorMessage } from "../src/submissionFeedback.js";
 
-test("recommendation explanation uses matched personalized reasons", () => {
+test("recommendation explanation keeps the first two evidence reasons", () => {
   const result = formatRecommendationExplanation(
     {
       reasons: [
-        "你喜欢桃子味",
-        "你偏好清爽果茶",
-        "这个品牌符合你的历史偏好",
+        "这杯带一点桃子味",
+        "这杯偏果茶一点",
+        "这杯的茶感更明显",
       ],
     },
     "默认理由",
@@ -19,19 +19,19 @@ test("recommendation explanation uses matched personalized reasons", () => {
 
   assert.equal(
     result,
-    "因为你喜欢桃子味、你偏好清爽果茶，也因为这个品牌符合你的历史偏好。",
+    "这杯带一点桃子味，这杯偏果茶一点",
   );
 });
 
-test("reroll explanation adds natural variety wording", () => {
+test("reroll explanation keeps product evidence without an action prefix", () => {
   const result = formatRecommendationExplanation(
     {
-      reasons: ["换个口味看看", "你喜欢葡萄味"],
+      reasons: ["换个口味看看", "这杯带一点葡萄味"],
     },
     "默认理由",
   );
 
-  assert.equal(result, "这次换个口味，因为你喜欢葡萄味。");
+  assert.equal(result, "这杯带一点葡萄味");
 });
 
 test("submission errors distinguish auth and network recovery", () => {

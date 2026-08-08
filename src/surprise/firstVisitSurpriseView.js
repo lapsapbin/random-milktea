@@ -105,7 +105,10 @@ export function createFirstVisitSurpriseView(options = {}) {
         visual.append(assetFallback, asset);
         copy.append(title, message);
         card.append(visual, copy, closeButton);
-        homePage.insertBefore(card, homeEntries);
+        const homeCompanion = homePage.querySelector(
+          '[data-companion="home"]',
+        );
+        homePage.insertBefore(card, homeCompanion ?? homeEntries);
         container = card;
         container.hidden = false;
         return true;

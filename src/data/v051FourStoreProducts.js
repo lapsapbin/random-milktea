@@ -7,21 +7,25 @@ const categoryDefaults = Object.freeze({
     goals: ["refreshing"],
     tags: ["fruit", "refreshing"],
     emoji: "🍹",
+    recommendationReason: "这杯偏果茶一点",
   },
   "pure-tea": {
     goals: ["refreshing", "energy"],
     tags: ["refreshing", "tea-forward", "light"],
     emoji: "🍵",
+    recommendationReason: "这杯偏纯茶",
   },
   "milk-tea": {
     goals: ["comfort"],
     tags: [],
     emoji: "🧋",
+    recommendationReason: "这杯偏奶茶一点",
   },
   "dessert-drink": {
     goals: ["comfort", "dessert"],
     tags: [],
     emoji: "🥤",
+    recommendationReason: "这杯甜品感会明显一些",
   },
 });
 
@@ -46,7 +50,7 @@ function createFourStoreProduct(definition) {
     baseWeight: 7,
     available: true,
     recommendationReasons: {
-      default: "可以在想尝试这家门店时看看这一杯。",
+      default: defaults.recommendationReason,
     },
     vibe: [],
     dairyLevel: null,
